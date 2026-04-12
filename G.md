@@ -89,12 +89,11 @@ Kiểm tra Tunnel đã kết nối
 
 **Bước 7:** Cấu hình route:
 
-| Trường    | Giá trị          |
-| --------- | ---------------- |
-| Subdomain | `www`            |
-| Domain    | `nhukhiem.id.vn` |
-| Type      | `HTTP`           |
-| URL       | `mynginx:80`     |
+| Trường    | Giá trị             |
+| --------- | ------------------- |
+| Subdomain | `www`               |
+| Domain    | `nhukhiem.id.vn`    |
+| URL       | `http://mynginx:80` |
 
 Bấm **Save hostname**.
 

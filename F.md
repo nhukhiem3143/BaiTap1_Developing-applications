@@ -61,12 +61,6 @@ myapi:
       start_period: 10s
 ```
 
-Kiểm tra trạng thái health:
-
-```bash
-docker inspect myapi | grep -A 10 '"cau-do"'
-```
-
 ---
 
 ## F.4. Giới Hạn Tài Nguyên (Resource Limits)
