@@ -1,418 +1,336 @@
-# Phần D: Bonus - Flask API (Tùy Chọn)
+# Phần D — Bonus: Thêm Flask API (myapi) — Giải Đố
 
-**Mục tiêu:** Tạo API Python Flask đơn giản trong Docker
-
----
-
-## D.1: Tổng Quan Flask API
-
-Flask là framework Python nhẹ để tạo web API. Ứng dụng này sẽ:
-- Nhận tham số từ query string: `?tien=100000`
-- Tính VAT 10%
-- Trả về JSON response
-
-```
-GET /tinh-vat?tien=100000
-→ {
-    "so_tien_goc": 100000,
-    "vat_rate": "10%",
-    "tien_vat": 10000,
-    "tong_cong": 110000
-  }
-```
+> **Sinh viên:** Nguyễn Như Khiêm — MSSV: K225480106030
 
 ---
 
-## D.2: Chi Tiết app.py
+## D.1. Tạo Thư Mục `./myapi`
 
-### Phần 1: Import & Setup
+```bash
+cd ~/myapp
+mkdir myapi
+```
+
+![](images/img-2026-04-12-15-04-28.png)
+
+---
+
+## D.2. Tạo File `./myapi/app.py`
+
+Ứng dụng Flask — trả về câu đố ngẫu nhiên và kiểm tra đáp án (hỗ trợ cả có dấu / không dấu, không phân biệt chữ hoa thường):
+
+```bash
+nano ./myapi/app.py
+```
+
+Nội dung:
 
 ```python
 from flask import Flask, request, jsonify
-import logging
+from datetime import datetime
+import random
+import unicodedata
 
 app = Flask(__name__)
 
-# Logging để debug
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
-```
+# ── Hàm chuẩn hoá chuỗi: bỏ dấu, lowercase, trim
+def normalize(s: str) -> str:
+    """Chuyển về chữ thường, bỏ dấu tiếng Việt để so sánh linh hoạt."""
+    s = s.strip().lower()
+    s = unicodedata.normalize('NFD', s)
+    s = ''.join(c for c in s if unicodedata.category(c) != 'Mn')
+    s = s.replace('đ', 'd').replace('Đ', 'd')
+    return ' '.join(s.split())   # chuẩn hoá khoảng trắng
 
-**Giải thích:**
-- `Flask()`: Tạo ứng dụng Flask
-- `logging`: Ghi log để debug
-- `request`: Đọc dữ liệu từ HTTP request
-- `jsonify`: Chuyển Python dict → JSON
 
----
+# ── Danh sách câu đố
+CAU_DO = [
+    {
+        "id": 1,
+        "cau_hoi": "Tôi có kim nhưng không may vá. Tôi có mặt số nhưng không đọc được. Tôi là gì?",
+        "dap_an": "đồng hồ",
+        "goi_y": "Thứ bạn nhìn mỗi sáng để biết giờ đi học"
+    },
+    {
+        "id": 2,
+        "cau_hoi": "Càng rửa thì càng bẩn. Tôi là gì?",
+        "dap_an": "nước",
+        "goi_y": "Thứ bạn dùng để rửa mặt mỗi ngày"
+    },
+    {
+        "id": 3,
+        "cau_hoi": "Tôi đi khắp thế giới nhưng chỉ nằm ở một góc. Tôi là gì?",
+        "dap_an": "tem thư",
+        "goi_y": "Dán lên bì thư trước khi gửi đi"
+    },
+    {
+        "id": 4,
+        "cau_hoi": "Có đầu nhưng không có cổ, có đuôi nhưng không có mình. Tôi là gì?",
+        "dap_an": "đồng xu",
+        "goi_y": "Thứ bạn bỏ vào lợn đất tiết kiệm"
+    },
+    {
+        "id": 5,
+        "cau_hoi": "Ban ngày nằm co, ban đêm vươn dài. Tôi là gì?",
+        "dap_an": "cái bóng",
+        "goi_y": "Theo bạn khắp nơi nhưng bạn không bao giờ chạm được"
+    },
+]
 
-### Phần 2: Route /tinh-vat
 
-```python
-@app.route('/tinh-vat', methods=['GET'])
-def tinh_vat():
-    """
-    Tính VAT 10% cho một số tiền
-    
-    Query params:
-        tien (bắt buộc): Số tiền gốc
-    
-    Returns:
-        JSON với các trường:
-        - so_tien_goc: Số tiền nhập vào
-        - vat_rate: Tỷ lệ VAT
-        - tien_vat: Tiền VAT tính được
-        - tong_cong: Tổng cộng
-        - currency: Đơn vị tiền tệ
-    """
-    # Lấy tham số "tien" từ URL
-    tien_input = request.args.get('tien')
-    
-    # Kiểm tra có nhập tham số không
-    if tien_input is None:
-        return jsonify({
-            "error": "Vui lòng cung cấp tham số 'tien'"
-        }), 400
-    
+def binh_luan_dung():
+    return random.choice([
+        "Xuất sắc! Bạn đúng rồi! 🎉",
+        "Chính xác! Bộ não bạn đỉnh thật! 🧠",
+        "Tuyệt vời! Câu này không qua được bạn! 🏆",
+    ])
+
+
+def binh_luan_sai():
+    return random.choice([
+        "Sai rồi bạn ơi! Thử lại đi nào 😅",
+        "Chưa đúng! Đọc lại câu hỏi cẩn thận hơn nhé 🤔",
+        "Trật rồi! Câu này hóc búa thật sự 😂",
+    ])
+
+
+# ── Lấy câu đố ngẫu nhiên
+@app.route('/cau-do', methods=['GET'])
+def lay_cau_do():
+    cau = random.choice(CAU_DO)
+    return jsonify({
+        "id":       cau["id"],
+        "cau_hoi":  cau["cau_hoi"],
+        "goi_y":    cau["goi_y"],
+        "huong_dan": "Gọi /kiem-tra?id=<id>&dap_an=<đáp án> để kiểm tra"
+    })
+
+
+# ── Kiểm tra đáp án
+@app.route('/kiem-tra', methods=['GET'])
+def kiem_tra():
+    id_input  = request.args.get('id')
+    dap_an_ng = request.args.get('dap_an', '').strip()
+
+    if not id_input or not dap_an_ng:
+        return jsonify({"error": "Cần có tham số 'id' và 'dap_an'"}), 400
+
     try:
-        # Chuyển string thành number
-        so_tien = float(tien_input)
-        
-        # Tính VAT 10%
-        vat_rate = 0.1
-        tien_vat = so_tien * vat_rate
-        tong_cong = so_tien + tien_vat
-        
-        # Ghi log
-        logger.info(f"Tính VAT: {so_tien} VND → {tong_cong} VND")
-        
-        # Trả về response thành công
-        return jsonify({
-            "so_tien_goc": so_tien,
-            "vat_rate": "10%",
-            "tien_vat": tien_vat,
-            "tong_cong": tong_cong,
-            "currency": "VND"
-        }), 200
-    
+        cau = next((c for c in CAU_DO if c["id"] == int(id_input)), None)
     except ValueError:
-        # Nếu không phải số
-        return jsonify({
-            "error": f"'{tien_input}' không phải là số hợp lệ"
-        }), 400
-```
+        return jsonify({"error": "'id' phải là số nguyên"}), 400
 
-**Flow:**
-1. ✅ Lấy tham số `tien` từ URL query string
-2. ✅ Kiểm tra null → trả 400 nếu thiếu
-3. ✅ Convert string → float
-4. ✅ Tính: tien_vat = so_tien × 0.1
-5. ✅ Tính: tong_cong = so_tien + tien_vat
-6. ✅ Log thông tin
-7. ✅ Trả JSON response
+    if cau is None:
+        return jsonify({"error": f"Không tìm thấy câu đố có id={id_input}"}), 404
 
----
+    # So sánh linh hoạt: bỏ dấu, thường, trim
+    dung = normalize(dap_an_ng) == normalize(cau["dap_an"])
 
-### Phần 3: Health Check Endpoint
+    return jsonify({
+        "id":               cau["id"],
+        "cau_hoi":          cau["cau_hoi"],
+        "dap_an_cua_ban":   dap_an_ng,
+        "ket_qua":          "ĐÚNG" if dung else "SAI",
+        "dap_an_chinh_xac": None if dung else cau["dap_an"],
+        "binh_luan":        binh_luan_dung() if dung else binh_luan_sai()
+    })
 
-```python
+
+# ── Health check
 @app.route('/health', methods=['GET'])
-def health_check():
-    """Health check endpoint for monitoring"""
-    return jsonify({"status": "ok"}), 200
-```
+def health():
+    return jsonify({
+        "status":  "ok",
+        "service": "myapi - Giải Đố",
+        "author":  "Nguyen Nhu Khiem",
+        "mssv":    "K225480106030",
+        "time":    datetime.now().strftime("%H:%M:%S %d/%m/%Y")
+    })
 
-**Tác dụng:** Docker sẽ gọi endpoint này để kiểm tra xem app còn sống hay không
 
----
-
-### Phần 4: Main Entry Point
-
-```python
 if __name__ == '__main__':
-    # host='0.0.0.0': Lắng nghe từ tất cả IP
-    # port=9630: Cổng mặc định
-    # debug=False: Tắt debug mode (bảo mật trong production)
+    # Chạy ứng dụng tại cổng 9630
     app.run(host='0.0.0.0', port=9630, debug=False)
 ```
 
----
+Lưu file: `Ctrl+O` → Enter → `Ctrl+X`
 
-## D.3: requirements.txt Chi Tiết
+## ![](images/img-2026-04-12-15-21-26.png)
 
-```
-Flask==2.3.3
-Werkzeug==2.3.7
-```
+## D.3. Tạo File `./myapi/requirements.txt`
 
-**Giải thích:**
-- `Flask==2.3.3`: Web framework chính
-- `Werkzeug==2.3.7`: WSGI utility library (phụ thuộc của Flask)
-
-**Cách generate requirements từ project thực:**
 ```bash
-# Tạo virtual environment
-python3 -m venv venv
-source venv/bin/activate  # Linux/Mac
-# hoặc: venv\Scripts\activate  # Windows
-
-# Cài packages
-pip install Flask
-
-# Lưu vào requirements.txt
-pip freeze > requirements.txt
+nano ./myapi/requirements.txt
 ```
 
----
+Nội dung:
 
-## D.4: Dockerfile Chi Tiết
+```
+flask
+```
+
+Lưu file: `Ctrl+O` → Enter → `Ctrl+X`
+
+## ![](images/img-2026-04-12-15-22-19.png)
+
+## D.4. Tạo File `./myapi/Dockerfile`
+
+```bash
+nano ./myapi/Dockerfile
+```
+
+Nội dung:
 
 ```dockerfile
-# Bước 1: Chọn base image
+# Sử dụng phiên bản Python nhẹ (slim) để giảm dung lượng image
 FROM python:3.9-slim
 
-# Bước 2: Thiết lập working directory
+# Thiết lập thư mục làm việc bên trong container
 WORKDIR /app
 
-# Bước 3: Copy requirements.txt vào container
-COPY requirements.txt .
-
-# Bước 4: Cài đặt dependencies
-RUN pip install --no-cache-dir -r requirements.txt
-
-# Bước 5: Copy source code
-COPY app.py .
-
-# Bước 6: Health check
-HEALTHCHECK --interval=10s --timeout=5s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:9630/health')"
-
-# Bước 7: Declare port
-EXPOSE 9630
-
-# Bước 8: Run application
-CMD ["python", "app.py"]
-```
-
-**Giải thích từng bước:**
-
-1. **FROM python:3.9-slim**: Dùng Python 3.9 phiên bản slim (nhẹ, ~150MB)
-   - Các tùy chọn khác: `python:3.9-alpine` (~90MB, nhưng có thể thiếu libs)
-
-2. **WORKDIR /app**: Set thư mục làm việc bên trong container
-   - Tương đương `cd /app` trong Linux
-
-3. **COPY requirements.txt .**: Copy file từ host → container
-   - Dấu `.` = thư mục hiện tại trong container (WORKDIR)
-
-4. **RUN pip install**: Cài đặt dependencies
-   - `--no-cache-dir`: Không lưu cache (giảm size image)
-
-5. **COPY app.py .**: Copy source code
-
-6. **HEALTHCHECK**: Docker sẽ định kỳ check xem app còn sống không
-   - Interval: 10 giây
-   - Timeout: 5 giây
-   - Retries: 3 lần thất bại mới restart
-
-7. **EXPOSE 9630**: Khai báo port (không bắt buộc, chỉ là documentation)
-
-8. **CMD ["python", "app.py"]**: Lệnh chạy khi container start
-
----
-
-## D.5: Test API Locally (Trước Khi Docker)
-
-### Bước 1: Cài Flask Locally
-
-```bash
-# Trên máy Ubuntu (không cần Docker)
-pip3 install Flask
-
-# Hoặc tạo virtual environment
-python3 -m venv venv
-source venv/bin/activate
-pip install Flask
-```
-
-### Bước 2: Chạy app.py
-
-```bash
-python3 app.py
-```
-
-**Output:**
-```
- * Running on http://127.0.0.1:9630
- * Debug mode: off
-```
-
-### Bước 3: Test Với curl (Trong Terminal Khác)
-
-```bash
-# Test /tinh-vat
-curl "http://localhost:9630/tinh-vat?tien=100000"
-
-# Output:
-# {
-#   "so_tien_goc": 100000.0,
-#   "vat_rate": "10%",
-#   "tien_vat": 10000.0,
-#   "tong_cong": 110000.0,
-#   "currency": "VND"
-# }
-
-# Test health check
-curl "http://localhost:9630/health"
-# Output: {"status":"ok"}
-```
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 1: Terminal, Flask app chạy locally, curl test endpoint
-
----
-
-## D.6: Build & Test Docker Image
-
-### Bước 1: Build Image
-
-```bash
-cd ~/myapp/myapi
-
-# Build image từ Dockerfile
-docker build -t myapp-api:1.0 .
-
-# Kiểm tra image được tạo
-docker images | grep myapp
-```
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 2: Terminal, chạy `docker build`, hiển thị "Successfully tagged"
-
----
-
-### Bước 2: Run Container Test
-
-```bash
-# Chạy container từ image
-docker run -d --name test-api -p 9630:9630 myapp-api:1.0
-
-# Kiểm tra container đang chạy
-docker ps
-
-# Kiểm tra logs
-docker logs test-api
-```
-
----
-
-### Bước 3: Test Container
-
-```bash
-# Từ Ubuntu, test API
-curl "http://localhost:9630/tinh-vat?tien=50000"
-
-# Hoặc từ Windows, nếu biết IP Ubuntu
-curl "http://192.168.100.123:9630/tinh-vat?tien=50000"
-```
-
----
-
-### Bước 4: Stop Test Container
-
-```bash
-docker stop test-api
-docker rm test-api
-```
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 3: Terminal, test container, curl thành công
-
----
-
-## D.7: Tối Ưu Hóa Flask App
-
-### Lỗi Có Thể Gặp
-
-#### Lỗi 1: "Address already in use"
-```bash
-# Port 9630 đã được dùng
-# Kiểm tra
-sudo lsof -i :9630
-
-# Kill process
-kill -9 <PID>
-```
-
-#### Lỗi 2: "Module not found"
-```bash
-# Thiếu dependencies
-# Kiểm tra requirements.txt
-cat requirements.txt
-
-# Cài lại
-pip install -r requirements.txt
-```
-
-#### Lỗi 3: Container restart liên tục
-```bash
-# Kiểm tra logs
-docker logs myapi
-
-# Health check fail → app crash
-# Fix: Sửa app.py hoặc Dockerfile
-```
-
----
-
-### Tối Ưu Hóa Performance
-
-**Production Settings:**
-```python
-# app.py
-if __name__ == '__main__':
-    # Dùng gunicorn thay flask dev server
-    # app.run(...)  ← Chỉ cho development
-    
-    # Production:
-    # gunicorn -w 4 -b 0.0.0.0:9630 app:app
-```
-
-**Cải thiện Dockerfile:**
-```dockerfile
-# Multi-stage build (optional)
-FROM python:3.9-slim as builder
-WORKDIR /app
+# Sao chép file requirements vào và cài đặt thư viện
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-FROM python:3.9-slim
-WORKDIR /app
-COPY --from=builder /usr/local/lib/python3.9/site-packages /usr/local/lib/python3.9/site-packages
-COPY app.py .
+# Sao chép toàn bộ mã nguồn vào container
+COPY . .
+
+# Thông báo container sẽ chạy ở cổng 9630
 EXPOSE 9630
+
+# Lệnh khởi chạy ứng dụng
 CMD ["python", "app.py"]
 ```
 
+Lưu file: `Ctrl+O` → Enter → `Ctrl+X`
+
+![](images/img-2026-04-12-15-23-12.png)
+
 ---
 
-## 📌 Tóm Tắt Phần D (Bonus)
+## D.5. Sửa `./docker-compose.yml` — Thêm Service `myapi`
 
-- ✅ Hiểu Flask routing & request handling
-- ✅ JSON response formatting
-- ✅ Error handling (400, 500 status codes)
-- ✅ Dockerfile best practices
-- ✅ Docker health checks
-- ✅ Local testing trước khi containerize
-
-**File Checklist:**
 ```bash
-~/myapp/myapi/
-├── app.py              ✅
-├── requirements.txt    ✅
-└── Dockerfile          ✅
+nano ./docker-compose.yml
 ```
 
+Nội dung đầy đủ (thêm service `myapi`, giữ nguyên 2 service cũ):
+
+```yaml
+services:
+  # ── Flask API
+  myapi:
+    build:
+      context: ./myapi
+      dockerfile: Dockerfile
+    container_name: myapi
+    ports:
+      - "9630:9630"
+    restart: always
+    volumes:
+      - ./myapi:/app # Mount thư mục code vào đúng WORKDIR
+    working_dir: /app
+    command: python app.py
+
+  # ── Node-RED
+  mynodered:
+    image: nodered/node-red
+    container_name: mynodered
+    restart: unless-stopped
+    ports:
+      - "1880:1880" # truy cập trực tiếp Node-RED editor
+    volumes:
+      - ./nodered:/data # dữ liệu Node-RED lưu tại thư mục ./nodered
+
+  # ── Nginx
+  mynginx:
+    image: nginx
+    container_name: mynginx
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      # Mount thư mục ./myweb thành /myweb trong container
+      - ./myweb:/myweb:ro
+      # Mount file cấu hình nginx
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - mynodered
+```
+
+Lưu file: `Ctrl+O` → Enter → `Ctrl+X`
+
+![](images/img-2026-04-12-15-24-33.png)
+
 ---
 
-**Tiếp theo:** [Phần E - Triển Khai Ứng Dụng](./E.md) ➡️
+## D.6. Sửa `./nginx/nginx.conf` — `/api/` Proxy Tới `myapi`
+
+Dùng trailing slash (`/api/`) để nginx tự truyền đúng path con (`/cau-do`, `/kiem-tra`) sang Flask:
+
+```bash
+nano ./nginx/nginx.conf
+```
+
+Nội dung cập nhật:
+
+```nginx
+events {}
+
+http {
+    server {
+        listen 80;
+        server_name nhukhiem.id.vn;
+
+        # Phục vụ file tĩnh từ /myweb
+        location / {
+            root /myweb;
+            index index.html index.htm;
+            try_files $uri $uri/ =404;
+        }
+
+        # Proxy tới Flask API (myapi) — truyền nguyên path
+        # /api/cau-do      → myapi:9630/cau-do
+        # /api/kiem-tra    → myapi:9630/kiem-tra
+        location /api/ {
+            proxy_pass http://myapi:9630/api/;
+            proxy_set_header Host              $host;
+            proxy_set_header X-Real-IP         $remote_addr;
+            proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+    }
+}
+```
+
+> **Lưu ý:** Cả `location /api/` lẫn `proxy_pass` đều kết thúc bằng `/`. Nếu bỏ trailing slash ở một trong hai thì path sẽ bị sai.
+
+Lưu file: `Ctrl+O` → Enter → `Ctrl+X`
+
+![](images/img-2026-04-12-15-25-28.png)
+
+---
+
+## ✅ Cấu Trúc Thư Mục Hoàn Chỉnh Sau Phần D
+
+```
+~/myapp/
+├── docker-compose.yml       ← 3 services: myapi + mynodered + mynginx
+├── nginx/
+│   └── nginx.conf           ← /api/ → myapi:9630/
+├── myweb/
+│   └── index.html           ← hiển thị câu đố, gọi Flask API
+├── myapi/                   ← mới thêm ở phần D
+│   ├── app.py               ← /cau-do và /kiem-tra
+│   ├── requirements.txt
+│   └── Dockerfile
+└── nodered/
+    ├── settings.js
+    └── ...
+```
+
+![](images/img-2026-04-12-15-52-36.png)
+
+---
+
+[⬅ Phần C](./C.md) | [⬆ README](./README.md) | [➡ Phần E: Triển khai](./E.md)

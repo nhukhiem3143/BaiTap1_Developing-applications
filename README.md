@@ -1,76 +1,59 @@
-# Bài Tập 01: Phát Triển Ứng Dụng Với Mã Nguồn Mở - TEE0421
+# 📋 Báo Cáo Bài Tập 01 - Phát Triển Ứng Dụng Với Mã Nguồn Mở
 
-**Lớp:** 58KTPM  
-**Deadline:** 23h59 ngày 13 tháng 4 năm 2026  
-**Tên miền:** nhukhiem.id.vn  
-**Người thực hiện:** [Tên sinh viên]
-
----
-
-## 📋 Nội Dung Bài Tập
-
-| Phần | Tiêu Đề | Mô Tả |
-|------|---------|-------|
-| **A** | [Đăng Ký Tên Miền & Cloudflare](./A.md) | Đăng ký domain, cấu hình Cloudflare DNS |
-| **B** | [Cài Đặt Ubuntu + Docker](./B.md) | Cài hệ điều hành, Docker, lệnh cơ bản |
-| **C** | [Cấu Hình Docker Compose](./C.md) | Thiết lập Nginx, Node-RED, web server |
-| **D** | [Bonus - Flask API](./D.md) | Tạo API Python Flask tùy chọn |
-| **E** | [Triển Khai Ứng Dụng Test](./E.md) | Chạy docker-compose, kiểm tra services |
-| **F** | [Gỡ Lỗi & Monitoring](./F.md) | Debug, health check, giới hạn resources |
-| **G** | [Triển Khai Public + Q&A](./G.md) | Cloudflare Tunnel, câu hỏi chuyên sâu |
+> **Môn học:** Phát triển ứng dụng với mã nguồn mở - TEE0421  
+> **Lớp:** 58KTPM  
+> **Sinh viên:** Nguyễn Như Khiêm  
+> **MSSV:** K225480106030  
+> **Deadline:** 23h59 ngày 13/04/2026
 
 ---
 
-## 🎯 Mục Tiêu Bài Tập
+## 📁 Mục Lục
 
-- ✅ Đăng ký và quản lý domain riêng
-- ✅ Cài đặt môi trường Linux + Docker
-- ✅ Hiểu về Docker Compose và microservices
-- ✅ Cấu hình Nginx làm Reverse Proxy
-- ✅ Sử dụng Node-RED tạo workflow
-- ✅ Triển khai ứng dụng public qua Cloudflare Tunnel
+| Phần  | Nội dung                               | Link           |
+| ----- | -------------------------------------- | -------------- |
+| **A** | Đăng ký tên miền & cấu hình Cloudflare | [A.md](./A.md) |
+| **B** | Cài đặt Ubuntu + Docker trên Hyper-V   | [B.md](./B.md) |
+| **C** | Cấu hình Docker Compose                | [C.md](./C.md) |
+| **D** | Bonus: Flask API (myapi)               | [D.md](./D.md) |
+| **E** | Triển khai & kiểm thử                  | [E.md](./E.md) |
+| **F** | Gỡ lỗi & Monitoring                    | [F.md](./F.md) |
+| **G** | Public qua Cloudflare Tunnel + Q&A     | [G.md](./G.md) |
 
 ---
 
-## 📁 Cấu Trúc Thư Mục Dự Kiến
+## 🗂️ Cấu Trúc Thư Mục Dự Án
 
 ```
 myapp/
-├── docker-compose.yml          # Khai báo các services
+├── docker-compose.yml
+├── .env
+├── .gitignore
 ├── nginx/
-│   └── nginx.conf              # Cấu hình web server
+│   └── nginx.conf
 ├── myweb/
-│   └── index.html              # Trang chủ cá nhân
-├── nodered/                    # (Tự sinh từ container)
-│   ├── flows.json
-│   ├── settings.js             # (Cần edit để bắt login)
-│   └── ... (files tự sinh)
-├── myapi/                      # (Bonus)
+│   └── index.html
+├── myapi/
 │   ├── app.py
-│   ├── Dockerfile
-│   └── requirements.txt
-└── .env                        # (Cloudflare Token - bảo mật)
+│   ├── requirements.txt
+│   └── Dockerfile
+└── nodered/
+    ├── settings.js     ← cần chỉnh sửa thủ công
+    └── ... (các file tự sinh)
 ```
 
 ---
 
-## 🚀 Các Bước Thực Hiện
+## 🌐 Thông Tin Triển Khai
 
-1. **Bắt đầu:** Đọc và làm theo từng phần A → G
-2. **Tài Liệu:** Chụp ảnh, ghi chú lại các bước
-3. **Hoàn Thành:** Tạo các file markdown A.md, B.md, ... với ảnh + chú thích
-4. **Nộp Bài:** Gửi link GitHub repo vào [Google Sheet](https://docs.google.com/spreadsheets/d/1zftQMj748nRpS-_br4_jdHZocNVvo848zqxCGcTy4uU/)
-
----
-
-## 💡 Lưu Ý Quan Trọng
-
-- 📌 **Tên miền:** `nhukhiem.id.vn` (trên portal.inet.vn)
-- 📌 **Ubuntu version:** 24.04.4 LTS
-- 📌 **RAM tối thiểu:** 8GB (máy ảo khuyến nghị 4-6GB)
-- 📌 **SSH access:** Cấu hình mạng để SSH từ Windows CMD
-- 📌 **Bảo mật:** Không commit Cloudflare Token lên GitHub
+| Thành phần     | Địa chỉ                     |
+| -------------- | --------------------------- |
+| Domain         | `nhukhiem.id.vn`            |
+| SSH vào Ubuntu | `khiem@10.68.187.200`       |
+| Node-RED       | `http://10.68.187.200:1880` |
+| Web (nginx)    | `http://10.68.187.200:80`   |
+| Flask API      | `http://10.68.187.200:9630` |
 
 ---
 
-**Bắt đầu từ [Phần A](./A.md)** ➡️
+_Sinh viên: Nguyễn Như Khiêm - MSSV: K225480106030_

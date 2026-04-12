@@ -1,360 +1,341 @@
-# Phần B: Cài Đặt Ubuntu 24.04 + Docker
+# Phần B - Cài Đặt Ubuntu 24.04 + Docker trên Hyper-V
 
-**Mục tiêu:** Cài đặt Ubuntu trên máy ảo, học các lệnh cơ bản, cài Docker
-
----
-
-## B.1: Chuẩn Bị Máy Ảo
-
-### Bước 1: Download Ubuntu ISO
-
-1. Truy cập: **https://ubuntu.com/download/desktop** (hoặc server)
-2. Download **Ubuntu 24.04.4 LTS** (Long Term Support)
-3. Lưu file .iso vào ổ cứng (khoảng 4-5GB)
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 1: Trang download Ubuntu, chọn 24.04.4 LTS
+> **Sinh viên:** Nguyễn Như Khiêm - MSSV: K225480106030
 
 ---
 
-### Bước 2: Cài Đặt Phần Mềm Ảo Hóa
+## B.1. Bật Hyper-V trên Windows
 
-Chọn **một trong ba** công cụ sau:
+**Bước 1:** Mở **PowerShell (Administrator)** → Chạy lệnh bật Hyper-V:
 
-#### **Option 1: HyperV (Windows Pro/Enterprise)**
-- Đã có sẵn trong Windows Pro, Enterprise
-- Bật qua **"Control Panel" → "Programs" → "Turn Windows features on or off"** → ☑ Hyper-V
+```powershell
+Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All
+```
 
-#### **Option 2: VirtualBox (Miễn phí - Khuyến nghị)**
-1. Download từ: **https://www.virtualbox.org/wiki/Downloads**
-2. Cài đặt bình thường (Next → Finish)
+![](images/img-2026-04-11-15-53-58.png)
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 2: Cài đặt VirtualBox, nhấn Next
+**Bước 2:** Khởi động lại máy. Sau khi reboot, mở **Hyper-V Manager** từ Start Menu.
 
-#### **Option 3: VMware Player (Miễn phí)**
-1. Download từ: **https://www.vmware.com/products/workstation-player/workstation-player-evaluation.html**
-2. Cài đặt bình thường
+## ![](images/img-2026-04-11-15-56-06.png)
+
+## B.2. Tải File ISO Ubuntu 24.04.4 LTS
+
+Truy cập: [https://ubuntu.com/download/server](https://ubuntu.com/download/server)
+
+Tải file: `ubuntu-24.04.4-live-server-amd64.iso`
+
+## ![](images/img-2026-04-11-15-56-54.png)
+
+## B.3. Tạo Máy Ảo Ubuntu trong Hyper-V
+
+**Bước 1:** Trong Hyper-V Manager → **Action** → **New** → **Virtual Machine**.
+
+![](images/img-2026-04-11-15-58-13.png)
+
+**Bước 2:** Cấu hình máy ảo:
+
+| Thông số    | Giá trị                                |
+| ----------- | -------------------------------------- |
+| Tên máy ảo  | `Ubuntu24`                             |
+| Generation  | Generation 2                           |
+| RAM         | 4096 MB (tối thiểu 2048 MB)            |
+| Network     | External Switch                        |
+| Ổ cứng ảo   | 35 GB                                  |
+| ISO cài đặt | `ubuntu-24.04.4-live-server-amd64.iso` |
+
+![](images/img-2026-04-11-16-10-00.png)
+![](images/img-2026-04-11-16-10-57.png)
+
+**Bước 3:** Tắt **Secure Boot** (cần thiết cho Ubuntu): Chọn máy ảo → **Settings** → **Security** → Bỏ tick **Enable Secure Boot** (hoặc đổi template sang `Microsoft UEFI Certificate Authority`).
+
+![](images/img-2026-04-11-16-12-22.png)
+
+## **Bước 4:** Cấu hình mạng cho Ubuntu trong Hyper-V
+
+**Bước 4.1:** Tạo Virtual Switch (External)  
+Mở **Hyper-V Manager** → **Virtual Switch Manager** → chọn **New virtual network switch** → chọn **External** → nhấn **Create Virtual Switch**.
+
+![](images/img-2026-04-11-16-19-07.png)
+
+**Bước 4.2:** Thiết lập Virtual Switch
+
+| Thông số         | Giá trị                                   |
+| ---------------- | ----------------------------------------- |
+| Name             | `Ubuntu24` (hoặc tên tùy ý)               |
+| Connection type  | External network                          |
+| External network | Chọn card mạng thật (Wi-Fi hoặc Ethernet) |
+| Tùy chọn         | ✔ Allow management OS to share adapter    |
+
+→ Nhấn **Apply → Yes → OK**
+
+![](images/img-2026-04-11-16-14-35.png)
+
+**Bước 4.3:** Gán Virtual Switch cho máy ảo
+
+Chuột phải máy ảo → **Settings** → **Network Adapter**  
+Trong **Virtual switch:** chọn **Ubuntu24**
+→ Nhấn **OK**
+
+![](images/img-2026-04-11-16-16-17.png)
+
+**Bước 5:** Start máy ảo → Giao diện cài đặt Ubuntu xuất hiện.
+
+## ![](images/img-2026-04-11-16-31-00.png)
+
+## B.4. Cài Đặt Ubuntu Server
+
+**Bước 1:** Chọn ngôn ngữ **English** → Tiếp tục.
+
+![](images/img-2026-04-09-132043.png)
+
+**Bước 2:** Cấu hình keyboard → Chọn **Done**.
+
+**Bước 3:** Cấu hình network - Ubuntu sẽ tự DHCP. Em sẽ đặt IP tĩnh ở bước sau.
+
+**Bước 4:** Chọn ổ đĩa cài đặt → **Use entire disk** → **Done** → Xác nhận.
+
+**Bước 5:** Tạo user:
+
+```
+Your name:     khiem
+Server name:   nhukhiem
+Username:      khiem
+Password:      ********
+```
+
+![](images/img-2026-04-09-132044.png)
+
+**Bước 6:** Chọn cài **OpenSSH server** (tick vào ô "Install OpenSSH server") → **Done**.
+
+![](images/img-2026-04-09-131751.png)
+
+**Bước 7:** Chờ cài xong → Chọn **Reboot Now**.
 
 ---
 
-### Bước 3: Tạo Máy Ảo Mới
+## B.5. Cấu Hình IP Tĩnh cho Ubuntu
 
-**Với VirtualBox:**
+Sau khi Ubuntu khởi động, đăng nhập bằng user `khiem`. Cấu hình IP tĩnh qua `netplan`:
 
-1. Mở VirtualBox
-2. Click **"New"** (hoặc Ctrl+N)
-3. Nhập thông tin:
-   - **Name:** Ubuntu24 (hoặc tên khác)
-   - **ISO Image:** Chọn file ubuntu-24.04.4-*.iso đã download
-   - **Memory:** 4096 MB (4GB) - tối thiểu
-   - **Processors:** 2-4 cores
-   - **Disk:** 40-50 GB (SSD nếu có)
+```bash
+sudo nano /etc/netplan/50-cloud-init.yaml
+```
 
-4. Click **"Create"**
+Nội dung file (đã cấu hình với IP `10.68.187.200`):
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 3: Tạo máy ảo VirtualBox, điền thông tin CPU/RAM/Disk
+```yaml
+network:
+  version: 2
+  ethernets:
+    eth0:
+      dhcp4: no
+      addresses:
+        - 10.68.187.200/24
+      routes:
+        - to: default
+          via: 10.68.187.132
+      nameservers:
+        addresses: [8.8.8.8, 1.1.1.1]
+```
 
----
+![](images/img-2026-04-10-00-13-29.png)
 
-## B.2: Cài Đặt Ubuntu Trên Máy Ảo
+Áp dụng cấu hình:
 
-### Bước 1: Boot Máy Ảo
+```bash
+sudo netplan apply
+```
 
-1. Chọn máy ảo Ubuntu trong VirtualBox
-2. Click **"Start"** (hoặc nhấn Ctrl+G)
-3. Chọn boot từ Ubuntu ISO
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 4: VirtualBox boot màn hình Ubuntu Live
-
----
-
-### Bước 2: Cài Đặt Ubuntu
-
-1. Chọn **"Install Ubuntu"**
-2. Chọn **ngôn ngữ:** English (hoặc Tiếng Việt)
-3. Chọn **keyboard layout:** English (US) hoặc tùy chọn
-4. Chọn **installation type:** 
-   - ☑ **"Erase disk and install Ubuntu"** (nếu VM mới)
-5. Chọn **timezone:** Asia/Ho_Chi_Minh
-6. Nhập **username & password:**
-   - Username: `admin` (hoặc tên khác)
-   - Password: `[mật khẩu mạnh]` (ghi nhớ)
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 5: Bước cài đặt Ubuntu, chọn ngôn ngữ/keyboard
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 6: Nhập username/password, chọn timezone
-
----
-
-### Bước 3: Đợi Cài Đặt Hoàn Tất
-
-- Quá trình cài đặt mất khoảng **10-15 phút**
-- Sau khi hoàn tất, máy tính tự động restart
-- Ubuntu sẽ khởi động lần đầu
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 7: Ubuntu desktop sau khi cài đặt xong
-
----
-
-## B.3: Cấu Hình Mạng Cho SSH
-
-### Bước 1: Kiểm Tra IP Ubuntu
-
-Mở Terminal (Ctrl+Alt+T) trong Ubuntu:
+Kiểm tra IP:
 
 ```bash
 ip -4 addr
 ```
 
-**Output ví dụ:**
-```
-inet 192.168.100.123/24 scope global dynamic enp0s3
-```
-
-Ghi lại IP này (vd: `192.168.100.123`)
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 8: Terminal Ubuntu, chạy lệnh `ip -4 addr`, hiển thị IP
+![](images/img-2026-04-10-01-13-12.png)
 
 ---
 
-### Bước 2: Cấu Hình Network Adapter (VirtualBox)
+## B.6. Kiểm Tra SSH từ Windows
 
-1. Tắt máy Ubuntu (hoặc pause)
-2. Vào VirtualBox, chọn máy ảo Ubuntu
-3. Click **Settings** (Ctrl+S)
-4. Vào tab **"Network"**
-5. Tab **Adapter 1:**
-   - **Attached to:** NAT hoặc Bridged Adapter
-   - Nếu chọn **NAT**: cần port forwarding
-   - Nếu chọn **Bridged**: dễ SSH hơn (khuyến nghị)
+Mở **CMD** trên Windows, gõ:
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 9: VirtualBox Network Settings, chọn Adapter type
+```cmd
+ssh khiem@10.68.187.200
+```
+
+![](images/img-2026-04-11-16-34-35.png)
+
+Nhập mật khẩu khi được hỏi (chú ý: mật khẩu sẽ không hiện ra màn hình).
 
 ---
 
-### Bước 3: SSH Từ Windows CMD
+## B.7. Các Lệnh Cơ Bản Ubuntu
 
-Mở **Command Prompt** (Win + R, gõ `cmd`):
+Dưới đây là các lệnh em đã tìm hiểu và thực hành:
 
 ```bash
-ssh admin@192.168.100.123
+# Liệt kê file trong thư mục
+ls
+ls -la          # Hiện cả file ẩn và quyền
 ```
 
-**Lần đầu sẽ hỏi:**
-```
-Are you sure you want to continue connecting (yes/no)? yes
-```
-
-**Nhập password** (password không hiện ra khi gõ - bình thường):
-
-```
-admin@192.168.100.123's password: [gõ mật khẩu]
-```
-
-**Nếu thành công, sẽ thấy:**
-```
-Welcome to Ubuntu 24.04.4 LTS
-admin@ubuntu:~$
-```
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 10: CMD Windows, SSH tới Ubuntu thành công, hiển thị prompt
-
----
-
-## B.4: Học Lệnh Cơ Bản Ubuntu
-
-Chạy các lệnh sau trong SSH:
-
-### Lệnh Liệt Kê File
+![](images/img-2026-04-11-16-35-40.png)
 
 ```bash
-ls                    # Liệt kê file thư mục hiện tại
-ls -la               # Liệt kê chi tiết (bao gồm ẩn)
-ls -l                # Liệt kê dạng dài
+# Tạo thư mục
+mkdir hello
+mkdir -p ~/xinchao/nguyen/nhu/khiem    # Tạo nhiều cấp thư mục
+
+# Chuyển thư mục
+cd test
+cd ..           # Quay lại thư mục cha
+cd ~            # Về home directory
 ```
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 11: Terminal chạy `ls -la`
-
----
-
-### Lệnh Tạo & Chuyển Thư Mục
+![](images/img-2026-04-11-16-55-56.png)
 
 ```bash
-mkdir myapp          # Tạo thư mục "myapp"
-mkdir -p a/b/c       # Tạo thư mục lồng nhau
-cd myapp             # Chuyển vào thư mục myapp
-cd ~                 # Chuyển về home directory
-pwd                  # Hiển thị đường dẫn hiện tại
+# Copy file
+cp file_nguon /path/file_dich
+
 ```
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 12: Terminal chạy `mkdir`, `cd`, `pwd`
-
----
-
-### Lệnh Copy & Xóa
+![](images/img-2026-04-11-17-02-47.png)
 
 ```bash
-cp file.txt /path/   # Copy file
-cp -r folder1 folder2  # Copy thư mục
-mv file.txt newname.txt  # Rename/Move
-rm file.txt          # Xóa file
-rm -r folder/        # Xóa thư mục (cẩn thận!)
+# Thay đổi quyền file
+sudo chmod 755 filename    # rwxr-xr-x
+sudo chmod 644 filename    # rw-r--r--
 ```
 
----
-
-### Lệnh Edit File
+![](images/img-2026-04-11-17-12-21.png)
 
 ```bash
-sudo nano filename   # Edit file bằng Nano
-# Trong Nano:
-# Ctrl+O : Lưu file
-# Ctrl+X : Thoát
-# Ctrl+W : Tìm kiếm
+# Chỉnh sửa file
+sudo nano tenfile
+# CTRL+O : Lưu
+# CTRL+X : Thoát
 ```
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 13: Nano editor, edit file, Ctrl+O để lưu
-
----
-
-### Lệnh Phân Quyền File
+![](images/img-2026-04-11-17-13-49.png)
 
 ```bash
-sudo chmod 755 script.sh   # Cấp quyền execute
-sudo chmod 644 file.txt    # File đọc/ghi
-sudo chmod 700 secret/     # Chỉ owner truy cập
+# Xem IP máy Ubuntu
+ip -4 addr
 ```
 
----
+## ![](images/img-2026-04-10-01-13-12.png)
 
-### Lệnh Khác Hữu Ích
+## B.8. Cài Đặt Docker
 
-```bash
-cat filename         # Hiển thị nội dung file
-echo "hello"        # In text ra screen
-whoami              # Hiển thị user hiện tại
-sudo apt update     # Cập nhật package list
-sudo apt install -y package  # Cài đặt package
-```
-
----
-
-## B.5: Cài Đặt Docker
-
-### Bước 1: Update Package Manager
+Em làm theo hướng dẫn chính thức của Docker cho Ubuntu:
 
 ```bash
+# Cập nhật apt và cài các gói cần thiết
 sudo apt update
-sudo apt upgrade -y
 ```
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 14: Terminal chạy `apt update` và `apt upgrade`
+![](images/img-2026-04-10-00-07-36.png)
+
+```bash
+sudo apt install -y ca-certificates curl gnupg
+```
+
+![](images/img-2026-04-10-00-06-35.png)
+
+```bash
+# Thêm GPG key của Docker
+sudo install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | \
+  sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+sudo chmod a+r /etc/apt/keyrings/docker.gpg
+```
+
+![](images/img-2026-04-11-17-20-16.png)
+
+```bash
+# Thêm Docker repository
+echo \
+  "deb [arch=$(dpkg --print-architecture) \
+  signed-by=/etc/apt/keyrings/docker.gpg] \
+  https://download.docker.com/linux/ubuntu \
+  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+```
+
+![](images/img-2026-04-11-17-20-41.png)
+
+```bash
+# Cài Docker Engine
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io \
+  docker-buildx-plugin docker-compose-plugin
+```
+
+![](images/img-2026-04-10-00-07-36.png)
+![](images/img-2026-04-11-17-21-18.png)
+
+**Kiểm tra phiên bản:**
+
+```bash
+docker --version
+docker compose version
+```
+
+![](images/img-2026-04-10-00-09-00.png)
 
 ---
 
-### Bước 2: Cài Docker
+## B.9. Cấu Hình Docker Không Cần `sudo`
 
 ```bash
-# Cài Docker official repository
-sudo apt install -y docker.io docker-compose
-
-# Hoặc cài Docker Desktop (có Docker Compose kèm)
-# https://docs.docker.com/engine/install/ubuntu/
-```
-
----
-
-### Bước 3: Kiểm Tra Docker
-
-```bash
-docker --version       # Kiểm tra phiên bản Docker
-docker-compose --version  # Kiểm tra Docker Compose
-docker ps             # Liệt kê containers đang chạy
-```
-
-**Output ví dụ:**
-```
-Docker version 20.10.x
-docker-compose version 1.29.x
-CONTAINER ID   IMAGE     ...
-```
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 15: Terminal chạy `docker --version` và `docker-compose --version`
-
----
-
-### Bước 4: Cấu Hình Docker (Chạy Không Cần sudo)
-
-```bash
-# Thêm user hiện tại vào docker group
+# Thêm user hiện tại vào group docker
 sudo usermod -aG docker $USER
 
-# Áp dụng group mới (logout rồi login hoặc chạy)
+# Áp dụng ngay (không cần logout)
 newgrp docker
 
-# Kiểm tra (không cần sudo)
+# Kiểm tra
 docker ps
 ```
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 16: Terminal chạy `docker ps` mà không cần `sudo`
+![](images/img-2026-04-10-00-11-35.png)
 
 ---
 
-## B.6: Cấu Hình Firewall
+## B.10. Cấu Hình Tường Lửa UFW
 
 ```bash
-# Cho phép ports cần thiết
-sudo ufw enable           # Bật firewall
-sudo ufw allow 22/tcp    # SSH
-sudo ufw allow 80/tcp    # HTTP (Nginx)
-sudo ufw allow 443/tcp   # HTTPS
-sudo ufw allow 1880/tcp  # Node-RED
-sudo ufw allow 9630/tcp  # API Python
-sudo ufw allow 2375/tcp  # Docker (nếu cần)
+# Cho phép các cổng cần dùng
+sudo ufw allow 22      # SSH
+sudo ufw allow 80      # Nginx HTTP
+sudo ufw allow 1880    # Node-RED
+sudo ufw allow 9630    # Flask API
 
-# Kiểm tra rules
+# Bật UFW (nếu chưa bật)
+sudo ufw enable
+
+# Kiểm tra trạng thái
 sudo ufw status
 ```
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 17: Terminal chạy `sudo ufw allow` và `sudo ufw status`
+![](images/img-2026-04-10-00-12-37.png)
 
 ---
 
-## 📌 Tóm Tắt Phần B
+## ✅ Kết Quả Phần B
 
-- ✅ Cài đặt VirtualBox (hoặc HyperV/VMware)
-- ✅ Download Ubuntu 24.04.4 LTS ISO
-- ✅ Tạo máy ảo với 4GB RAM, 2 CPU, 50GB disk
-- ✅ Cài Ubuntu với username `admin`
-- ✅ Cấu hình mạng để SSH từ Windows
-- ✅ Học các lệnh Linux cơ bản
-- ✅ Cài Docker & Docker Compose
-- ✅ Cấu hình Docker chạy không cần sudo
-- ✅ Bật Firewall, allow các ports cần thiết
-
-**Kiểm tra SSH hoạt động:**
-```bash
-# Từ Windows CMD
-ssh admin@[IP_UBUNTU]
-# Nếu vào được, phần B thành công!
-```
+| Hạng mục       | Kết quả                            |
+| -------------- | ---------------------------------- |
+| Hệ điều hành   | Ubuntu 24.04.4 LTS ✅              |
+| Công cụ ảo hoá | Hyper-V (Windows) ✅               |
+| IP Ubuntu      | `10.68.187.200` ✅                 |
+| SSH            | `khiem@10.68.187.200` hoạt động ✅ |
+| Docker         | Đã cài, chạy không cần sudo ✅     |
+| Docker Compose | Đã cài (plugin) ✅                 |
+| Firewall       | Đã mở port 22, 80, 1880, 9630 ✅   |
 
 ---
 
-**Tiếp theo:** [Phần C - Cấu Hình Docker Compose](./C.md) ➡️
+[⬅ Phần A](./A.md) | [⬆ README](./README.md) | [➡ Phần C: Docker Compose](./C.md)

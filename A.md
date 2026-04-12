@@ -1,6 +1,7 @@
-# Phần A: Đăng Ký Tên Miền & Cấu Hình Cloudflare
+# Phần A - Đăng Ký Tên Miền & Cấu Hình Cloudflare
 
-**Mục tiêu:** Đăng ký domain `nhukhiem.id.vn` và liên kết với Cloudflare để quản lý DNS
+> **Sinh viên:** Nguyễn Như Khiêm - MSSV: K225480106030  
+> **Mục tiêu:** Đăng ký domain `nhukhiem.id.vn` và liên kết với Cloudflare để quản lý DNS
 
 ---
 
@@ -11,37 +12,42 @@
 1. Mở trình duyệt, vào: **https://portal.inet.vn/**
 2. Đăng nhập tài khoản INET (hoặc tạo tài khoản mới)
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 1: Trang login portal.inet.vn
+![](images/img-2026-04-11-14-32-43.png)
 
 ---
 
 ### Bước 2: Tìm Kiếm Tên Miền .id.vn
 
 1. Tìm mục **"Đăng ký domain"** hoặc tương tự
-2. Nhập tên miền: `nhukhiem` (phần trước .id.vn)
+2. Nhập tên miền: ví dụ `nhukhiem1`
 3. Chọn **".id.vn"** từ dropdown
 4. Click **"Kiểm tra sẵn có"**
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 2: Trang tìm kiếm domain, kết quả hiển thị "nhukhiem.id.vn" sẵn có
+![](images/img-2026-04-11-14-40-14.png)
 
----
+### Bước 3: Điền Thông tin Đăng ký và Thanh toán
 
-### Bước 3: Thanh Toán & Đăng Ký
-
-1. Nếu domain sẵn có, click **"Đăng ký ngay"**
-2. Chọn **thời hạn**: 1 năm (khuyến nghị)
+1. Nếu domain sẵn có, click **"Xác nhận đăng ký"**
+2. Chọn **thời hạn**: 2 năm
 3. Đồng ý điều khoản
 4. Thanh toán (miễn phí cho ≤ 23 tuổi hoặc chi phí tương ứng)
 5. Xác nhận email để hoàn tất đăng ký
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 3: Xác nhận thanh toán, thông báo đăng ký thành công
+![](images/img-2026-04-11-14-56-26.png)
+
+![](images/img-2026-04-11-14-57-34.png)
+
+### Bước 4: Xác nhận và Hoàn tất
+
+Sau khi thanh toán, hệ thống sẽ xử lý và xác nhận quá trình đăng ký.
+
+Bạn sẽ nhận được email thông báo khi đăng ký hoàn tất.
+
+![](images/img-2026-04-11-15-00-29.png)
 
 **Lưu ý:** Sau khi đăng ký xong, bạn sẽ nhận được thông tin domain. Giữ lại **Nameserver hiện tại** của INET để sử dụng sau.
 
----
+![](images/img-2026-04-11-15-05-51.png)
 
 ## A.2: Tạo Tài Khoản Cloudflare
 
@@ -51,20 +57,7 @@
 2. Nhập **email** và **mật khẩu**
 3. Đồng ý các điều khoản
 4. Click **"Create account"**
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 4: Trang đăng ký Cloudflare, form nhập email/password
-
----
-
-### Bước 2: Xác Nhận Email
-
-1. Cloudflare gửi email xác nhận
-2. Vào inbox, click link xác nhận
-3. Đợi chuyển hướng về dashboard Cloudflare
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 5: Email xác nhận từ Cloudflare
+   ![](images/img-2026-04-11-15-09-03.png)
 
 ---
 
@@ -77,116 +70,58 @@
 3. Nhập domain: **nhukhiem.id.vn**
 4. Click **"Continue"**
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 6: Dashboard Cloudflare, nhập domain nhukhiem.id.vn
-
----
+## ![](images/img-2026-04-11-15-11-19.png)
 
 ### Bước 2: Chọn Plan
 
-1. Chọn **"Free"** plan (đủ cho bài tập)
+1. Chọn **"Free"** plan
 2. Click **"Continue"**
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 7: Chọn Free plan của Cloudflare
-
----
+## ![](images/img-2026-04-11-15-17-12.png)
 
 ### Bước 3: Lấy Cloudflare Nameserver
 
 Cloudflare sẽ hiển thị **2 dòng Nameserver**:
 
 ```
-Nameserver 1: ns-xxx.ns.cloudflare.com
-Nameserver 2: ns-yyy.ns.cloudflare.com
+Nameserver 1: xxx.ns.cloudflare.com
+Nameserver 2: yyy.ns.cloudflare.com
 ```
 
-**✍️ Ghi lại 2 dòng này, rất quan trọng!**
+![](images/img-2026-04-11-15-19-12.png)
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 8: Màn hình hiển thị Cloudflare Nameserver, đã copy/ghi chép
+## **Ghi lại 2 dòng này, rất quan trọng!**
 
----
+## A.4. Cập Nhật Nameserver tại iNET
 
-## A.4: Cập Nhật Nameserver Trên INET
+**Bước 1:** Quay lại [https://portal.inet.vn](https://portal.inet.vn) → Vào **Quản lý tên miền** → Chọn `nhukhiem.id.vn` → **Cập nhật DNS**.
 
-### Bước 1: Vào Portal INET Quản Lý Domain
+![](images/img-2026-04-11-15-28-55.png)
 
-1. Login vào **https://portal.inet.vn/**
-2. Vào mục **"Quản lý domain"** hoặc **"My domains"**
-3. Tìm domain **"nhukhiem.id.vn"**
-4. Click vào domain để xem chi tiết
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 9: Danh sách domain trên INET, nhukhiem.id.vn
-
----
-
-### Bước 2: Thay Đổi Nameserver
-
-1. Tìm mục **"Nameserver"** hoặc **"DNS"**
-2. Click **"Sửa"** hoặc **"Change Nameserver"**
-3. Xóa nameserver cũ (của INET)
-4. Nhập **2 dòng Cloudflare Nameserver** đã lấy ở A.3
+**Bước 2:** Xoá các nameserver mặc định của iNET, nhập 2 nameserver của Cloudflare vào:
 
 ```
-ns-xxx.ns.cloudflare.com
-ns-yyy.ns.cloudflare.com
+Nameserver 1: xxxx.cloudflare.com
+Nameserver 2: yyyy.cloudflare.com
 ```
 
-5. Click **"Lưu"** hoặc **"Update"**
+![](images/img-2026-04-11-15-27-29.png)
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 10: Form thay đổi Nameserver trên INET, đã nhập Cloudflare NS
+**Bước 3:** Bấm **Cập nhật DNS**. Chờ từ 5–30 phút để DNS propagate.
 
----
+**Bước 4:** Bước 4: Quay lại Cloudflare, mở tab **Overview** của domain. Nếu nameservers đã được trỏ đúng, Cloudflare sẽ tự động xác nhận và hiển thị thông báo **“Trang web hoặc ứng dụng của bạn hiện đã được bảo vệ bởi Cloudflare.”** cùng trạng thái **Active**. Khi thấy trạng thái **Active**, nghĩa là domain đã hoạt động qua Cloudflare
 
-### Bước 3: Đợi Propagation
+## ![](images/img-2026-04-11-15-47-03.png)
 
-- Quá trình cập nhật DNS có thể mất **15-30 phút** (hoặc đến vài giờ)
-- Vào Cloudflare Dashboard để kiểm tra trạng thái
-- Khi thấy **✅ "Active"** là thành công
+## ✅ Kết Quả Phần A
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 11: Cloudflare Dashboard hiển thị "Active" (Domain connected)
-
----
-
-## A.5: Tạo DNS A Record (Tùy Chọn Hiện Tại)
-
-**Lưu ý:** Bước này sẽ làm ở sau khi có IP của Ubuntu. Tạm thời bỏ qua.
-
-Khi có IP Ubuntu, trở lại Cloudflare:
-
-1. Vào **DNS** tab
-2. Click **"Add record"**
-3. Chọn **Type: A**
-4. Name: **nhukhiem** (hoặc **@** cho root)
-5. IPv4 address: **[IP Ubuntu của bạn]** (vd: 192.168.100.123)
-6. Click **"Save"**
-
-```
-Type  | Name      | Content          | TTL   | Proxy
-------|-----------|------------------|-------|------
-A     | @         | 192.168.100.123  | Auto  | Proxied
-```
+| Hạng mục              | Kết quả               |
+| --------------------- | --------------------- |
+| Tên miền đã đăng ký   | `nhukhiem.id.vn`      |
+| Nhà đăng ký           | iNET (portal.inet.vn) |
+| DNS quản lý bởi       | Cloudflare            |
+| Trạng thái Cloudflare | Active ✅             |
 
 ---
 
-## 📌 Tóm Tắt Phần A
-
-- ✅ Đã đăng ký domain `nhukhiem.id.vn` trên INET
-- ✅ Đã tạo tài khoản Cloudflare
-- ✅ Đã thêm domain vào Cloudflare
-- ✅ Đã cập nhật Nameserver (INET → Cloudflare)
-- ✅ Đã chờ propagation đến khi Active
-- ⏳ Sẽ thêm A record sau khi có IP Ubuntu (Phần B)
-
-**Kiểm tra:** Truy cập https://whois.com hoặc `nslookup nhukhiem.id.vn` để xem Nameserver đã là Cloudflare chưa.
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 12: Kết quả nslookup/whois xác nhận Cloudflare Nameserver
-
----
-
-**Tiếp theo:** [Phần B - Cài Đặt Ubuntu + Docker](./B.md) ➡️
+[⬅ Quay lại README](./README.md) | [➡ Phần B: Cài Ubuntu + Docker](./B.md)

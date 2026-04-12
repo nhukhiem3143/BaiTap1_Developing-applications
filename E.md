@@ -1,386 +1,460 @@
-# Phần E: Triển Khai Ứng Dụng (Docker Compose)
+# Phần E - Triển Khai & Kiểm Thử Ứng Dụng
 
-**Mục tiêu:** Chạy tất cả services bằng docker-compose, kiểm tra hoạt động
-
----
-
-## E.1: Chạy Docker Compose Lần Đầu
-
-### Bước 1: Chuẩn Bị
-
-Đảm bảo cấu trúc thư mục:
-
-```bash
-cd ~/myapp
-tree .  # Hoặc: find . -type f | grep -E "\.(yml|html|py|conf)$"
-```
-
-**Kết quả mong đợi:**
-```
-.
-├── docker-compose.yml
-├── nginx/
-│   └── nginx.conf
-├── myweb/
-│   └── index.html
-├── myapi/
-│   ├── app.py
-│   ├── requirements.txt
-│   └── Dockerfile
-└── nodered/
-    └── (sẽ tự sinh)
-```
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 1: Terminal, liệt kê cấu trúc thư mục myapp
+> **Sinh viên:** Nguyễn Như Khiêm - MSSV: K225480106030
 
 ---
 
-### Bước 2: Build & Run Docker Compose
+## E.1. Build và Khởi Động Lại Hệ Thống
 
 ```bash
 cd ~/myapp
 
-# Build images & start all services
-docker-compose up -d
-
-# Output:
-# [+] Running 5/5
-#  ✔ Network myapp_mynetwork Created
-#  ✔ Container myapi       Created
-#  ✔ Container mynodered   Created
-#  ✔ Container mynginx     Created
+# Build image cho myapi từ Dockerfile
+docker compose build myapi
 ```
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 2: Terminal, chạy `docker-compose up -d`, hiển thị containers created
-
----
-
-### Bước 3: Kiểm Tra Containers Đang Chạy
+![](images/img-2026-04-12-15-28-15.png)
 
 ```bash
-# Liệt kê containers đang chạy
-docker-compose ps
-
-# Output:
-# NAME         IMAGE               STATUS       PORTS
-# mynginx      nginx:latest        Up 10s       0.0.0.0:80->80/tcp
-# mynodered    nodered/node-red    Up 5s        0.0.0.0:1880->1880/tcp
-# myapi        myapp-api:latest    Up 3s        0.0.0.0:9630->9630/tcp
+# Khởi động lại toàn bộ hệ thống
+docker compose up -d
 ```
-
-**Kiểm tra:**
-- ✅ `Up X seconds` = Container đang chạy
-- ❌ `Restarting` = Container bị lỗi, liên tục restart
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 3: Terminal, `docker-compose ps`, tất cả containers Up
-
----
-
-## E.2: Kiểm Tra Logs
-
-### Xem Logs Của Từng Service
 
 ```bash
-# Logs Nginx
-docker logs mynginx
-
-# Logs Node-RED
-docker logs mynodered
-
-# Logs API
-docker logs myapi
-
-# Logs tất cả (streaming)
-docker-compose logs -f
-
-# Thoát: Ctrl+C
+# Kiểm tra trạng thái
+docker compose ps
 ```
 
-**Ví dụ output thành công:**
-
-```
-# myapi logs:
- * Running on http://0.0.0.0:9630
- * Debug mode: off
-
-# mynodered logs:
-Welcome to Node-RED
-[info] Server now running at http://127.0.0.1:1880
-[info] Flows loaded successfully
-
-# mynginx logs:
-[notice] master process started
-[notice] worker process started
-```
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 4: Terminal, `docker logs`, logs của mỗi service
+![](images/img-2026-04-12-15-31-42.png)
 
 ---
 
-## E.3: Test Services Qua Port
+## E.2. Kiểm Tra Flask API (port 9630)
 
-### Bước 1: Test Nginx (Port 80)
-
-**Từ Windows CMD:**
-```bash
-curl http://192.168.100.123/
-# Hoặc mở browser: http://192.168.100.123
-```
-
-**Kỳ vọng:** Hiển thị index.html với thông tin cá nhân
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 5: Browser, mở http://192.168.100.123, hiển thị index.html
-
----
-
-### Bước 2: Test Node-RED (Port 1880)
-
-**Từ Windows Browser:**
-```
-http://192.168.100.123:1880
-```
-
-**Kỳ vọng:**
-- Trang login Node-RED (nếu bắt buộc login ở C.5)
-- Hoặc dashboard Node-RED
-
-**Login với:**
-- Username: `admin`
-- Password: `password` (mật khẩu mặc định)
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 6: Browser, Node-RED login page
-
----
-
-### Bước 3: Test Flask API (Port 9630)
+**Test trực tiếp qua port 9630:**
 
 ```bash
-# Từ Windows CMD
-curl "http://192.168.100.123:9630/tinh-vat?tien=100000"
-
-# Output:
-# {
-#   "so_tien_goc": 100000,
-#   "vat_rate": "10%",
-#   "tien_vat": 10000,
-#   "tong_cong": 110000,
-#   "currency": "VND"
-# }
+# Lấy câu đố ngẫu nhiên
+"http://localhost:9630/cau-do"
 ```
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 7: CMD/Powershell, curl API, JSON response
+![](images/img-2026-04-12-17-19-14.png)
 
----
-
-## E.4: Test Proxy Qua Nginx
-
-### Bước 1: Test /api Endpoint (Nginx Proxy)
+**Test qua nginx proxy:**
 
 ```bash
-# Proxy endpoint /api → Flask API
-curl "http://192.168.100.123/api?tien=50000"
-
-# Kỳ vọng: Cùng response JSON
-# {
-#   "so_tien_goc": 50000,
-#   ...
-# }
+"http://10.68.187.200//api/cau-do"
 ```
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 8: CMD, curl qua Nginx proxy `/api`, kết quả thành công
+![](images/img-2026-04-12-15-52-56.png)
 
 ---
 
-### Bước 2: Test /nodered Endpoint
+## E.3. Tạo API trên Node-RED
 
-```bash
-# Proxy endpoint /nodered → Node-RED
-curl "http://192.168.100.123:80/nodered/"
+### E.3.1. Truy Cập Node-RED
 
-# Hoặc mở browser:
-# http://192.168.100.123/nodered/
+Mở trình duyệt, truy cập:
+
+```
+http://10.68.187.200:1880
 ```
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 9: Browser, truy cập /nodered qua Nginx proxy
+Đăng nhập bằng tài khoản đã cấu hình trong `settings.js`:
 
----
+![](images/img-2026-04-12-14-55-45.png)
 
-## E.5: Tạo Flow Node-RED Đơn Giản
+![](images/img-2026-04-12-14-56-07.png)
 
-### Bước 1: Truy Cập Node-RED Dashboard
+### E.3.2. Tạo Flow `/xin-chao` Node-RED
 
-1. Mở: `http://192.168.100.123:1880`
-2. Login (nếu cần): admin / password
-3. Click **"Create new flow"** (hoặc dùng flow mặc định)
+**Tạo flow:** Kéo thả 3 node sau và nối chúng lại:
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 10: Node-RED dashboard, Tab Flow 1
+```
+[http in] ──► [function] ──► [http response]
+```
 
----
+**Cấu hình node `http in`** (double-click để mở):
 
-### Bước 2: Drag Nodes
+- **Method:** `GET`
+- **URL:** `/xin-chao`
+- Bấm **Done**
 
-1. **Left panel** → tìm **"http in"**
-2. Drag vào canvas
-3. Configure:
-   - **Method:** GET
-   - **URL:** /api/hello
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 11: Node-RED, drag http in node, cấu hình URL
-
----
-
-### Bước 3: Thêm Function Node
-
-1. Drag **"function"** node vào canvas
-2. Connect: `http in` → `function`
-3. Configure function:
+**Cấu hình node `function`:**
 
 ```javascript
 msg.payload = {
-    message: "Hello from Node-RED!",
-    timestamp: new Date().toISOString(),
-    method: msg.req.method
+  sinh_vien: "Nguyễn Như Khiêm",
+  mssv: "K225480106030",
+  lop: "K58KTPM",
+  chuyen_nganh: "Công nghệ phần mềm",
+  mon_hoc: "Phát triển ứng dụng với mã nguồn mở",
+  domain: "nhukhiem.id.vn",
+  stack: ["Nginx", "Flask", "Node-RED", "Docker"],
+  thoi_gian: new Date().toLocaleString("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh",
+  }),
+  service: "Node-RED API",
 };
 return msg;
 ```
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 12: Node-RED function editor, code JavaScript
+**Cấu hình node `http response`:**
 
----
+- **Status code:** `200`
+- Bấm **Done**
 
-### Bước 4: Thêm HTTP Response
+**Bấm nút Deploy** (góc trên phải, màu đỏ):
 
-1. Drag **"http response"** node
-2. Connect: `function` → `http response`
-3. Deploy
+![](images/img-2026-04-12-14-58-45.png)
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 13: Node-RED flow: http in → function → http response
+### E.3.3. Test API Node-RED
 
----
-
-### Bước 5: Test Flow
+Test API Node-RED:
 
 ```bash
-# Test flow
-curl "http://192.168.100.123:1880/api/hello"
-
-# Output:
-# {
-#   "message": "Hello from Node-RED!",
-#   "timestamp": "2026-04-09T...",
-#   "method": "GET"
-# }
+http://10.68.187.200:1880/xin-chao
 ```
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 14: CMD, curl Node-RED endpoint, JSON response
+![](images/img-2026-04-12-17-53-19.png)
 
 ---
 
-## E.6: Test HTML + JavaScript Integration
+## E.4. Cập Nhật nginx.conf Để Proxy Tới Node-RED
 
-### Bước 1: Cập Nhật index.html
-
-File index.html (từ C.2) đã có JavaScript tự động gọi `/api`.
-
-Kiểm tra:
-1. Mở: `http://192.168.100.123`
-2. Nhập số tiền (vd: 200000)
-3. Click **"Gọi API"**
-4. Kỳ vọng: Thấy JSON response
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 15: Browser, trang chính, nhập tiền, click gọi API, kết quả
-
----
-
-### Bước 2: Kiểm Tra Network Tab
-
-**Chrome DevTools:**
-1. Bấm F12 → Network tab
-2. Nhập tiền, click "Gọi API"
-3. Thấy request `GET /api?tien=...`
-4. Response: JSON từ Flask API
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 16: Chrome DevTools Network tab, request/response /api
-
----
-
-## E.7: Health Check & Monitoring
-
-### Bước 1: Kiểm Tra Health của Containers
+Thêm location `/nodered` trỏ tới Node-RED:
 
 ```bash
-# Xem health status
-docker ps --format "table {{.Names}}\t{{.Status}}"
-
-# Output:
-# NAMES       STATUS
-# mynginx     Up 5 minutes (healthy)
-# mynodered   Up 5 minutes (healthy)
-# myapi       Up 5 minutes (healthy)
+nano ~/myapp/nginx/nginx.conf
 ```
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 17: Terminal, `docker ps --format`, status healthy
+Thêm location cho nodered
 
----
+```nginx
+        location /nodered/ {
+            proxy_pass http://mynodered:1880/;
+            proxy_set_header Host              $host;
+            proxy_set_header X-Real-IP         $remote_addr;
+            proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        }
+```
 
-### Bước 2: Monitor Resource Usage
+Reload nginx:
 
 ```bash
-# Xem CPU & Memory của mỗi container
-docker stats
-
-# Output:
-# CONTAINER   CPU %   MEM USAGE / LIMIT
-# mynginx     0.01%   10.5MiB / 512MiB
-# mynodered   1.5%    85MiB / 512MiB
-# myapi       0.05%   45MiB / 256MiB
-
-# Thoát: Ctrl+C
+docker compose exec mynginx nginx -s reload
 ```
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 18: Terminal, `docker stats`, hiển thị CPU/Memory
+![](images/img-2026-04-12-17-37-27.png)
 
 ---
 
-## 📌 Tóm Tắt Phần E
+## E.5. Kiểm Tra Web Qua Nginx (Proxy)
 
-- ✅ Chạy `docker-compose up -d` để start tất cả services
-- ✅ Kiểm tra `docker-compose ps` để xem status
-- ✅ Xem logs: `docker logs` từng service
-- ✅ Test port 80 (Nginx), 1880 (Node-RED), 9630 (Flask)
-- ✅ Test proxy qua Nginx: `/api`, `/nodered/`
-- ✅ Tạo Node-RED flow đơn giản
-- ✅ Test HTML + JavaScript gọi API
-- ✅ Monitor health check & resource usage
+**Test qua nginx proxy:**
 
-**Troubleshooting:**
+```bash
+"http://10.68.187.200//api/cau-do"
+```
 
-| Vấn Đề | Giải Pháp |
-|--------|----------|
-| Container restart liên tục | Xem logs: `docker logs myapi` |
-| Không thể connect port 80 | Check firewall: `sudo ufw status` |
-| Nginx trả 404 Not Found | Kiểm tra nginx.conf, xem logs |
-| Node-RED không load | Đợi thêm, xem logs, khởi động lại |
-| API không trả dữ liệu | Test trực tiếp port 9630, kiểm tra app.py |
+![](images/img-2026-04-12-15-52-56.png)
+
+# Test qua proxy /api/hello (Node-RED)
+
+```bash
+http://10.68.187.200/nodered/xin-chao
+```
+
+![](images/img-2026-04-12-17-53-51.png)
 
 ---
 
-**Tiếp theo:** [Phần F - Gỡ Lỗi & Monitoring](./F.md) ➡️
+## E.6. Cập Nhật `./myweb/index.html` — Hiển Thị thông tin cá nhân và câu đố
+
+Giao diện tải câu đố ngay khi mở trang. Người dùng nhập đáp án và bấm **Kiểm tra** — hỗ trợ cả có dấu lẫn không dấu, không phân biệt chữ hoa thường.
+
+```bash
+nano ./myweb/index.html
+```
+
+Cập nhật html và thêm js
+
+```html
+<div class="card">
+  <!-- CỘT TRÁI: thông tin sinh viên -->
+  <div class="left">
+    <div class="avatar">&#128393;</div>
+    <div class="sv-name" id="sv-name">Đang tải...</div>
+    <div class="sv-mssv" id="sv-mssv"></div>
+    <div class="divider"></div>
+
+    <div class="info-list">
+      <div class="info-item">
+        <span class="info-label-l">Lớp</span>
+        <span class="info-value-l" id="sv-lop"></span>
+      </div>
+
+      <div class="info-item">
+        <span class="info-label-l">Chuyên ngành</span>
+        <span class="info-value-l" id="sv-cn"></span>
+      </div>
+
+      <div class="info-item">
+        <span class="info-label-l">Môn học</span>
+        <span class="info-value-l">Phát triển ứng dụng với mã nguồn mở</span>
+      </div>
+
+      <div class="info-item">
+        <span class="info-label-l">Domain</span>
+        <span class="info-value-l">nhukhiem.id.vn</span>
+      </div>
+
+      <div class="info-item">
+        <span class="info-label-l">Stack</span>
+        <span class="info-value-l" id="sv-stack"></span>
+      </div>
+
+      <div class="info-item">
+        <span class="info-label-l">Thời gian</span>
+        <span class="info-value-l" id="sv-time"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CỘT PHẢI: giao diện giải đố (chỉ UI, không có logic) -->
+  <div class="right">
+    <div class="puzzle-header">
+      <div class="puzzle-icon">&#129513;</div>
+      <div>
+        <div class="puzzle-title">Giải Đố</div>
+        <div class="puzzle-subtitle">Trả lời câu đố thông qua Flask API</div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <span class="nav-label" id="nav-label">Đang tải...</span>
+      <div class="nav-btns">
+        <button class="nav-btn" onclick="prevCau()" title="Câu trước">
+          &#8592;
+        </button>
+        <button class="nav-btn" onclick="nextCau()" title="Câu tiếp">
+          &#8594;
+        </button>
+      </div>
+    </div>
+
+    <div class="question-box">
+      <span class="question-text loading" id="question-text"
+        >Đang tải câu đố từ API...</span
+      >
+    </div>
+
+    <input
+      class="ans-input"
+      type="text"
+      id="ans-input"
+      placeholder="Nhập đáp án (có dấu hoặc không dấu đều được)..."
+      autocomplete="off"
+    />
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="kiemTra()">
+        &#10004; Kiểm tra
+      </button>
+      <button class="btn btn-secondary" onclick="xemGoiY()">
+        &#128161; Gợi ý
+      </button>
+      <button class="btn btn-secondary" onclick="cauMoi()">
+        &#8635; Câu mới
+      </button>
+    </div>
+
+    <div class="result-box" id="result-box"></div>
+    <div class="hint-text" id="hint-text"></div>
+  </div>
+</div>
+
+<script>
+
+  /* ── Load thông tin từ Node-RED ── */
+  async function loadProfileFromNodeRed() {
+    try {
+      const res = await fetch('/nodered/xin-chao');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+
+      const data = await res.json();
+
+      // Gán dữ liệu vào UI
+      document.getElementById('sv-name').textContent = data.sinh_vien || 'N/A';
+      document.getElementById('sv-mssv').textContent = data.mssv || '';
+      document.getElementById('sv-lop').textContent = data.lop || '';
+      document.getElementById('sv-cn').textContent = data.chuyen_nganh || '';
+      document.getElementById('sv-time').textContent = data.thoi_gian || '';
+      document.getElementById('sv-stack').textContent = (data.stack || []).join(' · ');
+
+    } catch (e) {
+      document.getElementById('sv-name').textContent = '⚠️ Lỗi Node-RED';
+      console.error('Node-RED error:', e);
+    }
+  }
+
+  let danhSachCau = [];
+  let curIdx = 0;
+  let curCau = null; /
+  function showResult(cls, html) {
+    const rb = document.getElementById('result-box');
+    rb.className = 'result-box';
+    rb.innerHTML = '';
+    rb.style.display = 'none';
+    void rb.offsetHeight;
+
+    rb.className = `result-box ${cls}`;
+    rb.style.display = 'block';
+    rb.innerHTML = html;
+  }
+
+
+  function clearResult() {
+    const rb = document.getElementById('result-box');
+    rb.className = 'result-box';
+    rb.innerHTML = '';
+    rb.style.display = 'none';
+  }
+
+  function renderCau(cau) {
+    curCau = cau;
+    const total = danhSachCau.length || '?';
+    document.getElementById('nav-label').textContent = 'Câu ' + (curIdx + 1) + ' / ' + total;
+    const qt = document.getElementById('question-text');
+    qt.textContent = '❓ ' + cau.cau_hoi;
+    qt.className = 'question-text';
+    document.getElementById('ans-input').value = '';
+    document.getElementById('hint-text').textContent = '';
+    clearResult();
+  }
+  async function loadDanhSach() {
+    const res = await fetch('/api/cau-do/all');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    return data.danh_sach || [];
+  }
+
+  async function fetchCauNgauNhien() {
+    const res = await fetch('/api/cau-do');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+
+  async function goiKiemTra(id, dapAn) {
+    const url = '/api/kiem-tra?id=' + id + '&dap_an=' + encodeURIComponent(dapAn);
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+
+  async function cauMoi() {
+    try {
+      const cau = await fetchCauNgauNhien();
+      const idx = danhSachCau.findIndex(c => c.id === cau.id);
+      if (idx !== -1) curIdx = idx;
+      renderCau(cau);
+    } catch (e) {
+      showResult('err', '⚠️ Không kết nối được API: ' + e.message);
+    }
+  }
+
+  function prevCau() {
+    if (!danhSachCau.length) return;
+    curIdx = (curIdx - 1 + danhSachCau.length) % danhSachCau.length;
+    renderCau(danhSachCau[curIdx]);
+  }
+
+  function nextCau() {
+    if (!danhSachCau.length) return;
+    curIdx = (curIdx + 1) % danhSachCau.length;
+    renderCau(danhSachCau[curIdx]);
+  }
+
+  function xemGoiY() {
+    if (curCau) document.getElementById('hint-text').textContent = '💡 ' + curCau.goi_y;
+  }
+
+  async function kiemTra() {
+    if (!curCau) { await cauMoi(); return; }
+
+    const dapAn = document.getElementById('ans-input').value.trim();
+    if (!dapAn) {
+      showResult('warn', '⚠️ Nhập đáp án trước!');
+      return;
+    }
+
+    try {
+      const data = await goiKiemTra(curCau.id, dapAn);
+
+      if (data.chinh_xac === true) {
+        showResult('ok', '✅ <strong>ĐÚNG!</strong> ' + (data.binh_luan || ''));
+      } else {
+        const dapchinhhxac = data.dap_an_chinh_xac
+          ? '<br>Đáp án đúng: <strong>' + data.dap_an_chinh_xac + '</strong>'
+          : '';
+        showResult('err', '❌ <strong>SAI.</strong> ' + (data.binh_luan || '') + dapchinhhxac);
+      }
+    } catch (e) {
+      showResult('err', '⚠️ Lỗi kết nối API: ' + e.message);
+    }
+  }
+
+  document.getElementById('ans-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') kiemTra();
+  });
+  (async () => {
+    loadProfileFromNodeRed();
+    try {
+      danhSachCau = await loadDanhSach();
+    } catch {
+      danhSachCau = [];
+    }
+
+    try {
+      const cau = await fetchCauNgauNhien();
+      const idx = danhSachCau.findIndex(c => c.id === cau.id);
+      curIdx = idx !== -1 ? idx : 0;
+      renderCau(cau);
+    } catch (e) {
+      document.getElementById('question-text').textContent = '⚠️ Không tải được câu đố: ' + e.message;
+    }
+  })();
+</script>
+```
+
+Lưu file: `Ctrl+O` → Enter → `Ctrl+X`
+
+Reload nginx để áp dụng thay đổi:
+
+```bash
+docker compose exec mynginx nginx -s reload
+```
+
+---
+
+## E.7. Test Tính Năng Trang Web (index.html)
+
+Mở trình duyệt tại `http://10.68.187.200`, nhập câu đố vào ô input và bấm **Kiểm tra**:
+
+![](images/img-2026-04-12-17-55-15.png)
+
+---
+
+## ✅ Kết Quả Phần E
+
+| Service               | URL                                     | Trạng thái   |
+| --------------------- | --------------------------------------- | ------------ |
+| Nginx (Web)           | `http://10.68.187.200`                  | ✅ Hoạt động |
+| Flask API (trực tiếp) | `http://10.68.187.200:9630/api/cau-do`  | ✅ Hoạt động |
+| Node-RED (trực tiếp)  | `http://10.68.187.200:1880/xin-chao`    | ✅ Hoạt động |
+| Proxy /api (Flask)    | `http://10.68.187.200/api/cau-do`       | ✅ Hoạt động |
+| Proxy /nodered        | `http://10.68.187.200/nodered/xin-chao` | ✅ Hoạt động |
+
+---
+
+[⬅ Phần D](./D.md) | [⬆ README](./README.md) | [➡ Phần F: Gỡ lỗi](./F.md)

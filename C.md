@@ -1,660 +1,628 @@
-# Phần C: Cấu Hình Docker Compose
+# Phần C - Cấu Hình Docker Compose
 
-**Mục tiêu:** Tạo docker-compose.yml quản lý Nginx, Node-RED, web server
+> **Sinh viên:** Nguyễn Như Khiêm - MSSV: K225480106030
 
 ---
 
-## C.1: Tạo Cấu Trúc Thư Mục
+## C.1. Tạo Cấu Trúc Thư Mục
 
-SSH vào Ubuntu:
+SSH vào Ubuntu, chạy các lệnh sau:
 
 ```bash
-# Đi về home directory
-cd ~
-
-# Tạo thư mục myapp
-mkdir -p myapp
+# Tạo và di chuyển vào thư mục dự án
+mkdir -p ~/myapp
+cd ~/myapp
 
 # Tạo các thư mục con
-cd myapp
-mkdir -p nginx myweb myapi nodered
+mkdir -p myweb nginx nodered
 ```
 
-**Kết quả:**
-```
-~/myapp/
-├── docker-compose.yml    (sẽ tạo)
-├── nginx/
-│   └── nginx.conf        (sẽ tạo)
-├── myweb/
-│   └── index.html        (sẽ tạo)
-├── myapi/                (bonus)
-│   ├── app.py
-│   ├── Dockerfile
-│   └── requirements.txt
-└── nodered/              (tự sinh)
-```
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 1: Terminal, tạo thư mục `myapp` và các subfolder, chạy `ls -la`
+![](images/img-2026-04-11-17-25-25.png)
 
 ---
 
-## C.2: Tạo File index.html
-
-### Bước 1: Tạo File
+## C.2. Tạo File `myweb/index.html`
 
 ```bash
-cd ~/myapp/myweb
-sudo nano index.html
+nano ./myweb/index.html
 ```
 
-### Bước 2: Nhập Nội Dung
-
-Sao chép nội dung sau vào:
+Nội dung file:
 
 ```html
 <!DOCTYPE html>
 <html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trang Cá Nhân - Nhu Khiêm</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nguyễn Như Khiêm - Profile</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #f8f9fa 0%, #f0f2f5 100%);
+        min-height: 100vh;
+        padding: 2rem 1rem;
+      }
+
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+      }
+
+      .card {
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        display: flex;
+      }
+
+      .header-section {
+        background: linear-gradient(135deg, #5490c4 0%, #27d7e3 100%);
+        padding: 2rem;
+        text-align: center;
+        color: white;
+        width: 45%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .avatar {
+        width: 70px;
+        height: 70px;
+        background: rgba(255, 255, 255, 0.2);
+        border: 2px solid rgba(255, 255, 255, 0.4);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin: 0 auto 1rem;
+      }
+
+      .name {
+        font-family: "Playfair Display", serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 0.3rem;
+        letter-spacing: -0.3px;
+      }
+
+      .student-id {
+        font-size: 0.75rem;
+        opacity: 0.85;
+        letter-spacing: 0.4px;
+        font-weight: 500;
+      }
+
+      .content-section {
+        padding: 2rem;
+        width: 55%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .info-group {
+        margin-bottom: 0;
+      }
+
+      .info-group:last-of-type {
+        margin-bottom: 0;
+      }
+
+      .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #efefef;
+      }
+
+      .info-row:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+      }
+
+      .info-label {
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: #1a4d7a;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        min-width: 70px;
+      }
+
+      .info-value {
+        font-size: 0.8rem;
+        color: #2c3e50;
+        font-weight: 500;
+        text-align: right;
+        flex: 1;
+        line-height: 1.4;
+      }
+
+      .api-section {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin-top: 1rem;
+      }
+
+      .api-title {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #1a4d7a;
+        margin-bottom: 0.7rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .api-description {
+        font-size: 0.75rem;
+        color: #5a6c7d;
+        line-height: 1.5;
+        margin-bottom: 1rem;
+      }
+
+      .api-description code {
+        background: white;
+        padding: 0.2rem 0.4rem;
+        border-radius: 4px;
+        font-family: "Courier New", monospace;
+        font-size: 0.7rem;
+        color: #1a4d7a;
+        font-weight: 600;
+      }
+
+      .btn {
+        width: 100%;
+        padding: 0.7rem 0.8rem;
+        background: linear-gradient(135deg, #1a4d7a 0%, #2d6a9f 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-family: "Poppins", sans-serif;
+        letter-spacing: 0.2px;
+        box-shadow: 0 4px 15px rgba(26, 77, 122, 0.2);
+      }
+
+      .btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 25px rgba(26, 77, 122, 0.3);
+      }
+
+      .btn:active:not(:disabled) {
+        transform: translateY(0);
+      }
+
+      .btn:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+      }
+
+      #result {
+        display: none;
+        margin-top: 1rem;
+        padding: 0.9rem;
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        font-family: "Courier New", monospace;
+        font-size: 0.7rem;
+        color: #2c3e50;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-height: 250px;
+        overflow-y: auto;
+      }
+
+      #result.show {
+        display: block;
+        animation: slideIn 0.3s ease;
+      }
+
+      #result.ok {
+        border-color: #4caf50;
+        background: #f1f8f4;
+        color: #2e7d32;
+      }
+
+      #result.err {
+        border-color: #f44336;
+        background: #fef5f5;
+        color: #c62828;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
         }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
         }
-        .container {
-            background: white;
-            border-radius: 10px;
-            padding: 40px;
-            max-width: 600px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      }
+
+      @media (max-width: 768px) {
+        .card {
+          flex-direction: column;
         }
-        h1 {
-            color: #333;
-            margin-bottom: 10px;
-            text-align: center;
+
+        .header-section {
+          width: 100%;
+          padding: 1.5rem;
         }
-        .subtitle {
-            text-align: center;
-            color: #666;
-            margin-bottom: 30px;
-            font-size: 14px;
+
+        .content-section {
+          width: 100%;
+          padding: 1.5rem;
         }
-        .info-box {
-            background: #f5f5f5;
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
+
+        .name {
+          font-size: 1.2rem;
         }
-        .info-box p {
-            margin: 10px 0;
-            color: #555;
-            line-height: 1.6;
+
+        .info-label {
+          min-width: 60px;
         }
-        .label {
-            font-weight: bold;
-            color: #333;
-        }
-        .api-section {
-            margin-top: 30px;
-            padding: 20px;
-            background: #f0f8ff;
-            border-left: 4px solid #667eea;
-            border-radius: 5px;
-        }
-        .api-section h3 {
-            color: #667eea;
-            margin-bottom: 15px;
-        }
-        button {
-            background: #667eea;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 5px;
-            cursor: pointer;
-            margin-top: 10px;
-            font-size: 14px;
-        }
-        button:hover {
-            background: #764ba2;
-        }
-        #apiResult {
-            background: white;
-            padding: 15px;
-            border-radius: 5px;
-            margin-top: 10px;
-            font-size: 12px;
-            white-space: pre-wrap;
-            border: 1px solid #ddd;
-        }
+      }
     </style>
-</head>
-<body>
+  </head>
+
+  <body>
     <div class="container">
-        <h1>👨‍💻 Nhu Khiêm</h1>
-        <p class="subtitle">Sinh viên Công Nghệ Thông Tin - HUFLIT</p>
-        
-        <div class="info-box">
-            <p><span class="label">📧 Email:</span> nhukhiem@huflit.edu.vn</p>
-            <p><span class="label">📱 Phone:</span> +84 123 456 789</p>
-            <p><span class="label">🏠 Địa chỉ:</span> Hà Nội, Việt Nam</p>
-            <p><span class="label">🎓 Chuyên ngành:</span> Phát Triển Ứng Dụng Web</p>
+      <div class="card">
+        <div class="header-section">
+          <div class="avatar">👨‍🎓</div>
+          <h1 class="name">Nguyễn Như Khiêm</h1>
+          <p class="student-id">K225480106030</p>
         </div>
 
-        <div class="info-box">
-            <h3>💼 Kỹ Năng</h3>
-            <p>✔️ Docker & Docker Compose</p>
-            <p>✔️ Node-RED Automation</p>
-            <p>✔️ Python Flask Backend</p>
-            <p>✔️ Nginx Reverse Proxy</p>
-            <p>✔️ Linux/Ubuntu Server</p>
-        </div>
+        <div class="content-section">
+          <div class="info-group">
+            <div class="info-row">
+              <div class="info-label">Lớp</div>
+              <div class="info-value">K58KTPM</div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">Chuyên ngành</div>
+              <div class="info-value">Công nghệ phần mềm</div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">Môn học</div>
+              <div class="info-value">Phát triển ứng dụng với mã nguồn mở</div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">Domain</div>
+              <div class="info-value">nhukhiem.id.vn</div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">Stack</div>
+              <div class="info-value">Nginx · Node-RED · Docker</div>
+            </div>
+          </div>
 
-        <div class="api-section">
-            <h3>🧪 Test API</h3>
-            <p>Nhập số tiền để tính VAT (10%):</p>
-            <input type="number" id="moneyInput" placeholder="VD: 100000" value="100000">
-            <button onclick="callAPI()">Gọi API</button>
-            <div id="apiResult"></div>
+          <div class="api-section">
+            <h2 class="api-title">⚡ API Node-RED</h2>
+            <p class="api-description">
+              Nhấn nút để gửi request tới <code>/api</code> thông qua Nginx
+            </p>
+            <button class="btn" id="callBtn" onclick="goiAPI()">Gọi API</button>
+            <div id="result"></div>
+          </div>
         </div>
+      </div>
     </div>
 
     <script>
-        async function callAPI() {
-            const money = document.getElementById('moneyInput').value;
-            const resultDiv = document.getElementById('apiResult');
-            
-            if (!money) {
-                resultDiv.textContent = '⚠️ Vui lòng nhập số tiền';
-                return;
-            }
+      async function goiAPI() {
+        const btn = document.getElementById("callBtn");
+        const box = document.getElementById("result");
 
-            try {
-                const response = await fetch(`/api?tien=${money}`);
-                const data = await response.json();
-                resultDiv.textContent = JSON.stringify(data, null, 2);
-            } catch (error) {
-                resultDiv.textContent = `❌ Lỗi: ${error.message}`;
-            }
+        btn.disabled = true;
+        btn.textContent = "⏳ Đang gọi...";
+        box.className = "show";
+        box.textContent = "Đang gửi request...";
+
+        try {
+          const res = await fetch("/api");
+          const data = await res.json();
+          box.className = "show ok";
+          box.textContent = JSON.stringify(data, null, 2);
+        } catch (err) {
+          box.className = "show err";
+          box.textContent = "Lỗi: " + err.message;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Gọi lại API";
         }
-
-        // Call API khi trang load
-        window.addEventListener('load', callAPI);
+      }
     </script>
-</body>
+  </body>
 </html>
 ```
 
-### Bước 3: Lưu & Thoát
+Lưu file: `Ctrl+O` → Enter → `Ctrl+X`
 
-```
-Ctrl+O  → Enter  (Lưu)
-Ctrl+X             (Thoát)
-```
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 2: Nano editor với index.html, Ctrl+O để lưu
+![](images/img-2026-04-11-17-26-25.png)
 
 ---
 
-## C.3: Tạo File nginx.conf
-
-### Bước 1: Tạo File
+## C.3. Tạo File `nginx/nginx.conf`
 
 ```bash
-cd ~/myapp/nginx
-sudo nano nginx.conf
+nano ./nginx/nginx.conf
 ```
 
-### Bước 2: Nhập Nội Dung
+Nội dung:
 
 ```nginx
 events {}
 
 http {
-    # Upstream definition for Node-RED
-    upstream nodered_backend {
-        server mynodered:1880;
-    }
-    
-    # Upstream definition for myapi
-    upstream myapi_backend {
-        server myapi:9630;
-    }
-
     server {
         listen 80;
+
+        # Sub-domain của em trên Cloudflare
         server_name nhukhiem.id.vn;
 
-        # Logging (optional)
-        access_log /var/log/nginx/access.log;
-        error_log /var/log/nginx/error.log;
-
-        # Main website
+        # ── Phục vụ file tĩnh
+        # location / trỏ root tới thư mục /myweb trong container
         location / {
             root /myweb;
             index index.html index.htm;
             try_files $uri $uri/ =404;
         }
 
-        # Proxy to Node-RED
-        location /nodered/ {
-            proxy_pass http://nodered_backend/;
-            proxy_http_version 1.1;
-            proxy_set_header Upgrade $http_upgrade;
-            proxy_set_header Connection "upgrade";
-            proxy_set_header Host $host;
-            proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto $scheme;
-        }
-
-        # Proxy to API
+        # ── Reverse Proxy tới Node-RED
+        # Mọi request tới /api sẽ được forward sang Node-RED
+        # "mynodered" là tên container, docker network tự resolve DNS
         location /api {
-            proxy_pass http://myapi_backend/tinh-vat;
-            proxy_http_version 1.1;
-            proxy_set_header Host $host;
-            proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_pass http://mynodered:1880/xin-chao;
+            proxy_set_header Host              $host;
+            proxy_set_header X-Real-IP         $remote_addr;
+            proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
             proxy_set_header X-Forwarded-Proto $scheme;
-        }
-
-        # Health check endpoint
-        location /health {
-            access_log off;
-            return 200 "healthy\n";
-            add_header Content-Type text/plain;
         }
     }
 }
 ```
 
-### Bước 3: Lưu & Thoát
+Lưu file: `Ctrl+O` → Enter → `Ctrl+X`
 
-```
-Ctrl+O  → Enter
-Ctrl+X
-```
+## ![](images/img-2026-04-11-17-27-14.png)
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 3: Nano editor, nhập nginx.conf, lưu
-
----
-
-## C.4: Tạo docker-compose.yml
-
-### Bước 1: Tạo File
+## C.4. Tạo File `docker-compose.yml`
 
 ```bash
-cd ~/myapp
-sudo nano docker-compose.yml
+nano ./docker-compose.yml
 ```
 
-### Bước 2: Nhập Nội Dung
+Nội dung:
 
 ```yaml
-version: '3.8'
-
 services:
-  # Nginx Web Server
+  # ── Node-RED
+  mynodered:
+    image: nodered/node-red
+    container_name: mynodered
+    restart: unless-stopped
+    ports:
+      - "1880:1880" # truy cập trực tiếp Node-RED editor
+    volumes:
+      - ./nodered:/data # dữ liệu Node-RED lưu tại thư mục ./nodered
+
+  # ── Nginx
   mynginx:
-    image: nginx:latest
+    image: nginx
     container_name: mynginx
     restart: always
     ports:
       - "80:80"
-      - "443:443"
     volumes:
-      # Mount web folder (read-only)
+      # Mount thư mục ./myweb thành /myweb trong container
       - ./myweb:/myweb:ro
-      # Mount nginx config (read-only)
+      # Mount file cấu hình nginx
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-    networks:
-      - mynetwork
     depends_on:
       - mynodered
-      - myapi
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-
-  # Node-RED Service
-  mynodered:
-    image: nodered/node-red:latest
-    container_name: mynodered
-    restart: unless-stopped
-    ports:
-      - "1880:1880"
-    volumes:
-      # Persist Node-RED data
-      - ./nodered:/data
-    networks:
-      - mynetwork
-    environment:
-      - TZ=Asia/Ho_Chi_Minh
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:1880/"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-
-  # Python API Service
-  myapi:
-    build:
-      context: ./myapi
-      dockerfile: Dockerfile
-    container_name: myapi
-    restart: always
-    ports:
-      - "9630:9630"
-    networks:
-      - mynetwork
-    environment:
-      - FLASK_ENV=production
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9630/tinh-vat?tien=100"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-    deploy:
-      resources:
-        limits:
-          memory: 512M
-        reservations:
-          memory: 256M
-
-  # Cloudflare Tunnel (Optional - uncomment sau)
-  # mycloudflared:
-  #   image: cloudflare/cloudflared:latest
-  #   container_name: mycloudflared
-  #   restart: unless-stopped
-  #   command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TOKEN}
-  #   networks:
-  #     - mynetwork
-
-# Create custom network
-networks:
-  mynetwork:
-    driver: bridge
 ```
 
-### Bước 3: Lưu & Thoát
+Lưu file: `Ctrl+O` → Enter → `Ctrl+X`
 
-```
-Ctrl+O  → Enter
-Ctrl+X
-```
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 4: Nano editor, nhập docker-compose.yml
+![](images/img-2026-04-11-17-27-48.png)
 
 ---
 
-## C.5: Cấu Hình Node-RED Settings (Bắt Buộc Login)
+## C.5. Chạy Node-RED Lần Đầu Để Sinh File Cấu Hình
 
-### Bước 1: Chạy Container Lần Đầu
-
-```bash
-cd ~/myapp
-docker-compose up -d mynodered
-```
-
-**Đợi ~30 giây** để Node-RED tự sinh file settings.js:
+Chạy riêng Node-RED trước để nó tự sinh thư mục và file `settings.js`:
 
 ```bash
-# Kiểm tra logs
-docker logs mynodered
+# Chạy chỉ service Node-RED
+docker compose up -d mynodered
 
-# Nếu thấy "Server now running at http://127.0.0.1:1880"
-# là thành công
+# Đợi vài giây rồi kiểm tra
+docker compose ps
 ```
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 5: Terminal, chạy `docker-compose up -d mynodered`, kiểm tra logs
+![](images/img-2026-04-11-17-28-31.png)
 
----
-
-### Bước 2: Edit settings.js
+Kiểm tra thư mục `./nodered` đã có file chưa:
 
 ```bash
-# Vào thư mục data
-cd ~/myapp/nodered
-
-# Edit settings.js
-sudo nano settings.js
+ls ./nodered/
 ```
 
-**Tìm dòng:**
-```javascript
-// The following property can be used to enable HTTP Basic Authentication
-// adminAuth: {
-//     type: "credentials",
-//     users: [{
-//         username: "admin",
-//         password: "the-password-hash-goes-here",
-//         permissions: "*"
-//     }]
-// },
+## ![](images/img-2026-04-11-17-56-34.png)
+
+## C.6. Chỉnh Sửa `nodered/settings.js` - Bắt Buộc Đăng Nhập
+
+```bash
+nano ./nodered/settings.js
 ```
 
-**Sửa thành (bỏ comment):**
+Tìm đến phần `adminAuth` và bỏ comment, chỉnh sửa như sau:
+
 ```javascript
 adminAuth: {
     type: "credentials",
     users: [{
         username: "admin",
-        password: "$2a$08$zZWtXTznNlHCLssPizdnyeP/aTuqsSbVNDs9KnBjlH8KLDkwKWdiG",
+        password: "$2b$08$V9pjKen1gsdgsFsINR.d/W9y7C.E2nD7BhJfqe", // mật khẩu mã hóa
         permissions: "*"
     }]
 },
 ```
 
-**Lưu & Thoát:**
-```
-Ctrl+O  → Enter
-Ctrl+X
-```
+> **💡 Lưu ý:** Để tạo password hash riêng, chạy lệnh sau trong terminal:
+>
+> ```bash
+> node -e "console.log(require('bcryptjs').hashSync('matkhau', 8))"
+> ```
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 6: Nano editor, adminAuth được uncomment
-
----
-
-### Bước 3: Restart Node-RED Container
+Sau khi sửa, restart Node-RED:
 
 ```bash
-cd ~/myapp
-docker-compose restart mynodered
-
-# Kiểm tra logs
-docker logs mynodered
+docker compose restart mynodered
 ```
-
-**Giờ khi truy cập Node-RED, sẽ bắt buộc login:**
-- **Username:** admin
-- **Password:** password (mật khẩu mặc định từ hash trên)
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 7: Terminal, restart mynodered container
-
----
-
-## C.6: Tạo File App.py (Bonus)
-
-### Bước 1: Tạo app.py
 
 ```bash
-cd ~/myapp/myapi
-sudo nano app.py
+docker compose up -d
 ```
 
-### Bước 2: Nhập Nội Dung
+## ![](images/img-2026-04-11-21-18-35.png)
 
-```python
-from flask import Flask, request, jsonify
-import logging
+## C.8. Tạo Flow API Đơn Giản Trên Node-RED
 
-app = Flask(__name__)
+Mở trình duyệt truy cập Node-RED:
 
-# Logging
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
-
-@app.route('/tinh-vat', methods=['GET'])
-def tinh_vat():
-    """
-    Tính VAT 10% cho một số tiền
-    Query params: tien (bắt buộc)
-    """
-    tien_input = request.args.get('tien')
-    
-    if tien_input is None:
-        return jsonify({
-            "error": "Vui lòng cung cấp tham số 'tien'"
-        }), 400
-    
-    try:
-        so_tien = float(tien_input)
-        
-        # Tính VAT 10%
-        vat_rate = 0.1
-        tien_vat = so_tien * vat_rate
-        tong_cong = so_tien + tien_vat
-        
-        logger.info(f"Tính VAT: {so_tien} VND → {tong_cong} VND")
-        
-        return jsonify({
-            "so_tien_goc": so_tien,
-            "vat_rate": "10%",
-            "tien_vat": tien_vat,
-            "tong_cong": tong_cong,
-            "currency": "VND"
-        }), 200
-    
-    except ValueError:
-        return jsonify({
-            "error": f"'{tien_input}' không phải là số hợp lệ"
-        }), 400
-
-@app.route('/health', methods=['GET'])
-def health_check():
-    """Health check endpoint"""
-    return jsonify({"status": "ok"}), 200
-
-if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=9630, debug=False)
+```
+http://10.68.187.200:1880
 ```
 
-**Lưu & Thoát:**
+Đăng nhập bằng `admin` / `admin123` (hoặc mật khẩu em đặt).
+
+![](images/img-2026-04-12-14-55-45.png)
+
+![](images/img-2026-04-12-14-56-07.png)
+
+**Tạo flow:** Kéo thả 3 node sau và nối chúng lại:
+
 ```
-Ctrl+O  → Enter
-Ctrl+X
+[http in] ──► [function] ──► [http response]
 ```
 
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 8: Nano editor, nhập app.py
+**Cấu hình node `http in`** (double-click để mở):
+
+- **Method:** `GET`
+- **URL:** `/xin-chao`
+- Bấm **Done**
+
+**Cấu hình node `function`:**
+
+```javascript
+msg.payload = {
+  loi_chao: "Xin chào từ Node-RED! 👋",
+  sinh_vien: "Nguyễn Như Khiêm",
+  mssv: "K225480106030",
+  lop: "K58KTPM",
+  chuyen_nganh: "Công nghệ phần mềm",
+  thoi_gian: new Date().toLocaleString("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh",
+  }),
+  stack: ["Nginx", "Node-RED", "Docker"],
+};
+return msg;
+```
+
+**Cấu hình node `http response`:**
+
+- **Status code:** `200`
+- Bấm **Done**
+
+**Bấm nút Deploy** (góc trên phải, màu đỏ):
+
+![](images/img-2026-04-12-14-58-45.png)
 
 ---
 
-## C.7: Tạo Dockerfile & requirements.txt
+## C.9. Kiểm Tra Toàn Bộ
 
-### Bước 1: requirements.txt
+**Test API Node-RED trực tiếp (bypass nginx):**
 
 ```bash
-cd ~/myapp/myapi
-sudo nano requirements.txt
+http://10.68.187.200:1880/xin-chao
 ```
 
-**Nhập nội dung:**
-```
-Flask==2.3.3
-Werkzeug==2.3.7
-```
+![](images/img-2026-04-12-14-59-14.png)
 
-**Lưu & Thoát:**
-```
-Ctrl+O  → Enter
-Ctrl+X
-```
-
----
-
-### Bước 2: Dockerfile
+**Test API qua Nginx proxy `/api`:**
 
 ```bash
-sudo nano Dockerfile
+http://10.68.187.200/api
 ```
 
-**Nhập nội dung:**
-```dockerfile
-FROM python:3.9-slim
+![](images/img-2026-04-12-14-58-00.png)
 
-WORKDIR /app
+**Test trang web và nút gọi API:**
 
-# Copy requirements
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+Mở trình duyệt tại `http://10.68.187.200`, bấm nút **🚀 Gọi API Node-RED**:
 
-# Copy app code
-COPY app.py .
+![](images/img-2026-04-12-14-57-35.png)
 
-# Health check
-HEALTHCHECK --interval=10s --timeout=5s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:9630/health')"
+## ![](images/img-2026-04-12-14-57-47.png)
 
-# Expose port
-EXPOSE 9630
+## ✅ Tổng Kết Phần C
 
-# Run app
-CMD ["python", "app.py"]
+| Thành phần               | Địa chỉ                              | Kết quả                       |
+| ------------------------ | ------------------------------------ | ----------------------------- |
+| Trang web tĩnh           | `http://10.68.187.200`               | ✅ Hiển thị thông tin cá nhân |
+| Node-RED editor          | `http://10.68.187.200:1880`          | ✅ Yêu cầu đăng nhập          |
+| API Node-RED (trực tiếp) | `http://10.68.187.200:1880/xin-chao` | ✅ Trả JSON                   |
+| API qua Nginx proxy      | `http://10.68.187.200/api`           | ✅ Nginx → Node-RED           |
+| Nút gọi API trên web     | Bấm nút trên trang                   | ✅ JSON hiển thị trên trang   |
+
+**Cấu trúc thư mục sau phần C:**
+
+```
+~/myapp/
+├── docker-compose.yml       ← 2 services: mynodered + mynginx
+├── nginx/
+│   └── nginx.conf           ← location /api → mynodered:1880/xin-chao
+├── myweb/
+│   └── index.html           ← thông tin cá nhân + nút gọi API
+└── nodered/                 ← tự sinh khi chạy lần đầu
+    ├── settings.js          ← đã bật adminAuth
+    ├── flows.json           ← flow gồm 3 node
+    └── ... (các file khác)
 ```
 
-**Lưu & Thoát:**
-```
-Ctrl+O  → Enter
-Ctrl+X
-```
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 9: Nano editor, nhập Dockerfile và requirements.txt
+![](images/img-2026-04-12-15-00-24.png)
 
 ---
 
-## 📌 Tóm Tắt Phần C
-
-- ✅ Tạo cấu trúc thư mục myapp
-- ✅ Tạo index.html với form test API
-- ✅ Tạo nginx.conf với proxy settings
-- ✅ Tạo docker-compose.yml với 3 services (Nginx, Node-RED, Flask API)
-- ✅ Cấu hình Node-RED bắt buộc login
-- ✅ Tạo app.py Flask tính VAT
-- ✅ Tạo Dockerfile và requirements.txt
-
-**Kiểm tra files:**
-```bash
-cd ~/myapp
-find . -type f | head -20
-```
-
-> **[TẠI ĐÂY - CHÈN ẢNH]**  
-> Ảnh 10: Terminal, liệt kê files trong myapp
-
----
-
-**Tiếp theo:** [Phần E - Triển Khai Ứng Dụng](./E.md) ➡️
+[⬅ Phần B](./B.md) | [⬆ README](./README.md) | [➡ Phần D: Bonus Flask API](./D.md)
